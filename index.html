@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Bill Splitter</title>
+
+<!-- Add to Home Screen support (iOS) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bill Splitter">
+<meta name="theme-color" content="#1c3b30">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Crect width='180' height='180' rx='36' fill='%231c3b30'/%3E%3Ctext x='90' y='118' font-size='90' text-anchor='middle' fill='%23d4b46a' font-family='Georgia,serif'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --ink: #1c2b25;
+    --forest: #1c3b30;
+    --forest-light: #2b5645;
+    --gold: #b8933f;
+    --gold-light: #d4b46a;
+    --paper: #faf7f0;
+    --line: rgba(28, 59, 48, 0.13);
+  }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 15px;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: env(safe-area-inset-top, 24px) 18px calc(env(safe-area-inset-bottom, 24px) + 24px);
+    min-height: 100vh;
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(ellipse 900px 500px at 15% -5%, rgba(28,59,48,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 15%, rgba(184,147,63,0.07) 0%, transparent 55%),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22420%22%20height%3D%22420%22%20viewBox%3D%220%200%20420%20420%22%3E%3Crect%20width%3D%22420%22%20height%3D%22420%22%20fill%3D%22%23faf7f0%22/%3E%3Cpath%20d%3D%22M30%2C40%20Q62.0%2C90.0%20110%2C140%22%20stroke%3D%22%231c3b30%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20stroke-opacity%3D%220.1%22/%3E%3Cg%20transform%3D%22translate%2830%2C40%29%20rotate%28-30%29%20scale%281.0%29%22%3E%3Cg%20transform%3D%22rotate%28-65.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.277320669832543%2C-8%2054.56185953511622%2C0%20Q15.277320669832543%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-48.75%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.797990502374407%2C-8%2056.42139465133717%2C0%20Q15.797990502374407%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-32.5%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q16.318660334916274%2C-8%2058.28092976755811%2C0%20Q16.318660334916274%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-16.25%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q16.839330167458137%2C-8%2060.14046488377905%2C0%20Q16.839330167458137%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%280.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q17.360000000000003%2C-8%2062.0%2C0%20Q17.360000000000003%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2816.25%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q16.839330167458137%2C-8%2060.14046488377905%2C0%20Q16.839330167458137%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2832.5%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q16.318660334916274%2C-8%2058.28092976755811%2C0%20Q16.318660334916274%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2848.75%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.797990502374407%2C-8%2056.42139465133717%2C0%20Q15.797990502374407%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2865.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.277320669832543%2C-8%2054.56185953511622%2C0%20Q15.277320669832543%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3C/g%3E%3Cpath%20d%3D%22M390%2C30%20Q347.0%2C90.0%20320%2C150%22%20stroke%3D%22%231c3b30%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20stroke-opacity%3D%220.1%22/%3E%3Cg%20transform%3D%22translate%28390%2C30%29%20rotate%28150%29%20scale%281.0%29%22%3E%3Cg%20transform%3D%22rotate%28-65.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.784503874031493%2C-8%2052.80179955011247%2C0%20Q14.784503874031493%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-48.75%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.288377905523621%2C-8%2054.601349662584354%2C0%20Q15.288377905523621%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-32.5%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.792251937015749%2C-8%2056.40089977505624%2C0%20Q15.792251937015749%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-16.25%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q16.296125968507873%2C-8%2058.200449887528116%2C0%20Q16.296125968507873%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%280.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q16.8%2C-8%2060.0%2C0%20Q16.8%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2816.25%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q16.296125968507873%2C-8%2058.200449887528116%2C0%20Q16.296125968507873%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2832.5%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.792251937015749%2C-8%2056.40089977505624%2C0%20Q15.792251937015749%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2848.75%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.288377905523621%2C-8%2054.601349662584354%2C0%20Q15.288377905523621%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2865.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.784503874031493%2C-8%2052.80179955011247%2C0%20Q14.784503874031493%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3C/g%3E%3Cpath%20d%3D%22M60%2C380%20Q97.0%2C340.0%20150%2C300%22%20stroke%3D%22%233f6b56%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20stroke-opacity%3D%220.11%22/%3E%3Cg%20transform%3D%22translate%2860%2C380%29%20rotate%28-110%29%20scale%280.95%29%22%3E%3Cg%20transform%3D%22rotate%28-65.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q13.552461884528869%2C-7%2048.401649587603096%2C0%20Q13.552461884528869%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-48.75%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.014346413396652%2C-7%2050.051237190702324%2C0%20Q14.014346413396652%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-32.5%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.476230942264436%2C-7%2051.70082479380155%2C0%20Q14.476230942264436%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-16.25%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.938115471132217%2C-7%2053.35041239690077%2C0%20Q14.938115471132217%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%280.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.400000000000002%2C-7%2055.0%2C0%20Q15.400000000000002%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2816.25%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.938115471132217%2C-7%2053.35041239690077%2C0%20Q14.938115471132217%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2832.5%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.476230942264436%2C-7%2051.70082479380155%2C0%20Q14.476230942264436%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2848.75%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.014346413396652%2C-7%2050.051237190702324%2C0%20Q14.014346413396652%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2865.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q13.552461884528869%2C-7%2048.401649587603096%2C0%20Q13.552461884528869%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3C/g%3E%3Cpath%20d%3D%22M400%2C410%20Q352.0%2C365.0%20320%2C320%22%20stroke%3D%22%231c3b30%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20stroke-opacity%3D%220.1%22/%3E%3Cg%20transform%3D%22translate%28400%2C410%29%20rotate%2870%29%20scale%280.9%29%22%3E%3Cg%20transform%3D%22rotate%28-65.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q13.552461884528869%2C-7%2048.401649587603096%2C0%20Q13.552461884528869%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-48.75%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.014346413396652%2C-7%2050.051237190702324%2C0%20Q14.014346413396652%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-32.5%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.476230942264436%2C-7%2051.70082479380155%2C0%20Q14.476230942264436%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-16.25%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.938115471132217%2C-7%2053.35041239690077%2C0%20Q14.938115471132217%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%280.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.400000000000002%2C-7%2055.0%2C0%20Q15.400000000000002%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2816.25%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.938115471132217%2C-7%2053.35041239690077%2C0%20Q14.938115471132217%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2832.5%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.476230942264436%2C-7%2051.70082479380155%2C0%20Q14.476230942264436%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2848.75%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.014346413396652%2C-7%2050.051237190702324%2C0%20Q14.014346413396652%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2865.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q13.552461884528869%2C-7%2048.401649587603096%2C0%20Q13.552461884528869%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3C/g%3E%3Cpath%20d%3D%22M210%2C190%20Q217.0%2C225.0%20240%2C260%22%20stroke%3D%22%233f6b56%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-opacity%3D%220.09%22/%3E%3Cg%20transform%3D%22translate%28210%2C190%29%20rotate%2820%29%20scale%280.7%29%22%3E%3Cg%20transform%3D%22rotate%28-55.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q10.34927024325225%2C-6%2036.9616794401866%2C0%20Q10.34927024325225%2C6%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.08%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-36.66666666666667%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q10.819513495501502%2C-6%2038.641119626791074%2C0%20Q10.819513495501502%2C6%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.08%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-18.333333333333336%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q11.28975674775075%2C-6%2040.32055981339553%2C0%20Q11.28975674775075%2C6%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.08%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%280.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q11.760000000000002%2C-6%2042.0%2C0%20Q11.760000000000002%2C6%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.08%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2818.33333333333333%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q11.28975674775075%2C-6%2040.32055981339553%2C0%20Q11.28975674775075%2C6%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.08%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2836.66666666666666%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q10.819513495501502%2C-6%2038.641119626791074%2C0%20Q10.819513495501502%2C6%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.08%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2855.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q10.34927024325225%2C-6%2036.9616794401866%2C0%20Q10.34927024325225%2C6%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.08%22/%3E%3C/g%3E%3C/g%3E%3Cg%20transform%3D%22translate%28150%2C90%29%20rotate%2840%29%20scale%281%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q7.280000000000001%2C-6%2026%2C0%20Q7.280000000000001%2C6%200%2C0%20Z%22%20fill%3D%22%23b8933f%22%20fill-opacity%3D%220.14%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28320%2C220%29%20rotate%28-60%29%20scale%281%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q7.280000000000001%2C-6%2026%2C0%20Q7.280000000000001%2C6%200%2C0%20Z%22%20fill%3D%22%23b8933f%22%20fill-opacity%3D%220.13%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2890%2C260%29%20rotate%28100%29%20scale%280.9%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q7.280000000000001%2C-6%2026%2C0%20Q7.280000000000001%2C6%200%2C0%20Z%22%20fill%3D%22%23b8933f%22%20fill-opacity%3D%220.12%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28360%2C370%29%20rotate%28150%29%20scale%280.9%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q7.280000000000001%2C-6%2026%2C0%20Q7.280000000000001%2C6%200%2C0%20Z%22%20fill%3D%22%23b8933f%22%20fill-opacity%3D%220.13%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28250%2C60%29%20rotate%28-20%29%20scale%280.8%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q7.280000000000001%2C-6%2026%2C0%20Q7.280000000000001%2C6%200%2C0%20Z%22%20fill%3D%22%23b8933f%22%20fill-opacity%3D%220.12%22/%3E%3C/g%3E%3C/svg%3E");
+    background-attachment: fixed;
+    background-size: cover, cover, 420px 420px;
+    line-height: 1.5;
+  }
+  h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 30px;
+    font-weight: 600;
+    margin: 6px 0 2px;
+    letter-spacing: -0.2px;
+    color: var(--forest);
+  }
+  .subtitle {
+    color: #6b7a72;
+    font-size: 13.5px;
+    margin: 0 0 22px;
+    letter-spacing: 0.1px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2px;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 14px;
+    height: 1px;
+    background: var(--gold);
+    display: inline-block;
+  }
+  h2 {
+    font-size: 13.5px;
+    font-weight: 600;
+    margin: 0 0 14px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--forest-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+  h2.collapsed { margin-bottom: 0; }
+  h2 .step-chevron {
+    margin-left: auto;
+    font-size: 11px;
+    color: #9aa39c;
+    flex: none;
+  }
+  .step-body { overflow: hidden; }
+  .step-body.collapsed { display: none; }
+  h2 .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--forest);
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0;
+    flex: none;
+  }
+  .card {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 2px rgba(28,43,37,0.04), 0 8px 24px rgba(28,43,37,0.06);
+    transition: box-shadow 0.2s ease;
+  }
+  .row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .row:last-child { margin-bottom: 0; }
+  input, select {
+    font-family: inherit;
+    font-size: 15px;
+    padding: 10px 12px;
+    border: 1px solid rgba(28,59,48,0.16);
+    border-radius: 9px;
+    flex: 1;
+    min-width: 0;
+    background: #fff;
+    color: var(--ink);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--forest-light);
+    box-shadow: 0 0 0 3px rgba(43, 86, 69, 0.12);
+  }
+  input::placeholder { color: #9aa39d; }
+  button {
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 500;
+    padding: 10px 16px;
+    border: 1px solid rgba(28,59,48,0.18);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, transform 0.05s ease, border-color 0.15s ease;
+  }
+  button:hover { background: #f4f2ea; border-color: rgba(28,59,48,0.3); }
+  button:active { transform: scale(0.98); }
+  button.primary {
+    background: var(--forest);
+    color: #fff;
+    border-color: var(--forest);
+    letter-spacing: 0.1px;
+    font-weight: 600;
+  }
+  button.primary:hover { background: var(--forest-light); border-color: var(--forest-light); }
+  button.gold {
+    background: linear-gradient(155deg, var(--gold-light), var(--gold));
+    color: #2a2010;
+    border-color: var(--gold);
+    font-weight: 600;
+  }
+  button.gold:hover { filter: brightness(1.04); }
+
+  /* Food Trivia section */
+  .food-fun-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .food-fun-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 14px 12px;
+    text-align: left;
+    white-space: normal;
+    line-height: 1.25;
+    background: #fff;
+    min-height: 78px;
+  }
+  .food-fun-btn .ffb-icon { font-size: 20px; line-height: 1; }
+  .food-fun-btn .ffb-label { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .food-fun-btn:nth-child(odd) { border-color: rgba(184,147,63,0.35); }
+  .food-fun-btn:nth-child(even) { border-color: rgba(28,59,48,0.25); }
+  .food-modal-box { max-width: 420px; }
+  .food-modal-icon { font-size: 26px; margin-bottom: 2px; }
+  .food-modal-body {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--ink);
+    min-height: 90px;
+    white-space: pre-wrap;
+  }
+  .food-modal-body.loading { color: #8a938c; font-style: italic; }
+  .food-modal-body.error { color: #a83f3f; font-style: normal; }
+
+  /* Small radiating lines burst on button click */
+  .click-burst {
+    position: fixed;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 9999;
+  }
+  .click-burst .burst-line {
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: 2px;
+    height: 8px;
+    background: currentColor;
+    border-radius: 1px;
+    transform: rotate(var(--angle)) translateY(-6px);
+    animation: burstLine .45s ease-out forwards;
+  }
+  @keyframes burstLine {
+    0%   { transform: rotate(var(--angle)) translateY(-6px)  scaleY(1);   opacity: 1; }
+    100% { transform: rotate(var(--angle)) translateY(-19px) scaleY(0.45); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .click-burst { display: none; }
+  }
+  .grand {
+    font-size: 16px;
+    font-weight: 500;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+    margin-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    color: var(--ink);
+  }
+  .grand.hero {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--forest);
+    font-family: 'Fraunces', Georgia, serif;
+  }
+  .del {
+    color: #a83f3f;
+    border-color: rgba(168,63,63,0.25);
+    background: #fff;
+    padding: 7px 11px;
+    font-size: 12.5px;
+  }
+  .del:hover { background: rgba(168,63,63,0.06); }
+  .del-icon { width: 26px; height: 26px; padding: 0; font-size: 14px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  ul.plain { list-style: none; padding: 0; margin: 0; }
+  ul.plain li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 2px;
+    border-bottom: 1px solid rgba(28,59,48,0.08);
+    font-size: 14px;
+    gap: 8px;
+  }
+  ul.plain li:last-child { border-bottom: none; }
+  .item-name { font-weight: 600; color: var(--ink); }
+  .item-meta { color: #8a938c; font-size: 12.5px; }
+  .totals-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .totals-table td { padding: 10px 4px; border-bottom: 1px solid rgba(28,59,48,0.08); }
+  .totals-table tr:last-child td { border-bottom: none; }
+  .totals-table td.amount { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--forest); }
+  .muted { color: #8a938c; font-size: 13px; }
+  .breakdown { display: flex; gap: 6px; align-items: baseline; font-size: 12.5px; color: #9aa39c; margin-top: 3px; }
+  .breakdown .tip-part { color: var(--gold); font-weight: 600; }
+  .breakdown .sep { color: #c7cdc8; }
+  .empty { color: #a3aca5; font-size: 14px; padding: 8px 0; font-style: italic; }
+  .undo-toast {
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+    transform: translate(-50%, 12px);
+    background: var(--forest); color: #fff;
+    padding: 11px 12px 11px 16px; border-radius: 12px;
+    display: none; align-items: center; gap: 14px;
+    font-size: 13.5px; box-shadow: 0 10px 28px rgba(0,0,0,0.25);
+    z-index: 100; opacity: 0; transition: opacity 0.2s ease, transform 0.2s ease;
+    max-width: calc(100% - 36px);
+  }
+  .undo-toast.show { display: flex; opacity: 1; transform: translate(-50%, 0); }
+  .undo-toast button {
+    background: var(--gold); color: var(--forest); border: none; font-weight: 700;
+    padding: 6px 12px; border-radius: 8px; cursor: pointer; flex: none; font-size: 13px;
+  }
+  .undo-toast span.msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Subtle button "plop" — quick squash-and-bounce on tap, no sound. */
+  button.plop { animation: plopBounce 0.28s ease; }
+  @keyframes plopBounce {
+    0% { transform: scale(1); }
+    35% { transform: scale(0.92); }
+    65% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+
+  /* ---- Intro splash ---- */
+  .splash {
+    position: fixed; inset: 0; z-index: 300;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #1c3b30 0%, #163026 55%, #0f221b 100%);
+    overflow: hidden;
+    transition: opacity 0.7s ease, visibility 0.7s ease;
+  }
+  .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .splash-flow {
+    position: absolute; inset: -20%; width: 140%; height: 140%;
+    background:
+      radial-gradient(ellipse 700px 500px at 20% 10%, rgba(212,180,106,0.16) 0%, transparent 55%),
+      radial-gradient(ellipse 800px 600px at 85% 90%, rgba(43,86,69,0.55) 0%, transparent 60%),
+      radial-gradient(ellipse 600px 450px at 75% 15%, rgba(212,180,106,0.1) 0%, transparent 55%),
+      radial-gradient(ellipse 650px 500px at 15% 85%, rgba(63,107,86,0.4) 0%, transparent 60%);
+    animation: flowDrift 14s ease-in-out infinite alternate;
+  }
+  @keyframes flowDrift {
+    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    50% { transform: translate(-2%, 2%) scale(1.06) rotate(2deg); }
+    100% { transform: translate(2%, -1%) scale(1.03) rotate(-2deg); }
+  }
+  .splash-waves { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34%; }
+  .splash-waves path { animation: waveShift 9s ease-in-out infinite alternate; }
+  .splash-waves .wave-1 { animation-delay: 0s; }
+  .splash-waves .wave-2 { animation-delay: 1.2s; }
+  @keyframes waveShift {
+    0% { transform: translateX(-3%) translateY(0); }
+    50% { transform: translateX(2%) translateY(-1.5%); }
+    100% { transform: translateX(-1%) translateY(1%); }
+  }
+  .splash-fronds { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .splash-fronds .frond {
+    transform-origin: 0 0;
+    animation: frondSway 4.5s ease-in-out infinite;
+  }
+  .frond-a { animation-delay: 0s; }
+  .frond-b { animation-delay: 0.6s; }
+  .frond-c { animation-delay: 1.1s; }
+  .frond-d { animation-delay: 0.3s; }
+  .frond-e { animation-delay: 0.9s; }
+  @keyframes frondSway {
+    0%, 100% { transform: rotate(0deg) translateY(0); }
+    50% { transform: rotate(4deg) translateY(-4px); }
+  }
+  .splash-bill {
+    width: 118px; height: auto; margin-bottom: 22px;
+    filter: drop-shadow(0 14px 26px rgba(0,0,0,0.35));
+    opacity: 0; transform: translateY(28px) scale(0.94);
+    animation: billRise 1.5s cubic-bezier(0.22,1,0.36,1) 0.4s forwards;
+  }
+  @keyframes billRise {
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .bill-line { stroke-dasharray: 90; stroke-dashoffset: 90; animation: drawLine 1s ease forwards; }
+  .l1 { animation-delay: 1.9s; }
+  .l2 { animation-delay: 2.3s; }
+  .l3 { animation-delay: 2.7s; }
+  .l4 { animation-delay: 3.1s; }
+  @keyframes drawLine { to { stroke-dashoffset: 0; } }
+  .bill-total-rule { stroke-dasharray: 80; stroke-dashoffset: 80; animation: drawLine 0.8s ease 3.6s forwards; }
+  .bill-total-text { opacity: 0; animation: fadeIn 0.8s ease 4.1s forwards; }
+  @keyframes fadeIn { to { opacity: 1; } }
+  .splash-title {
+    font-family: 'Fraunces', serif; font-weight: 600; font-size: 30px;
+    color: var(--gold-light); letter-spacing: 0.3px;
+    opacity: 0; transform: translateY(10px);
+    animation: fadeInUp 1s ease 4s forwards;
+  }
+  .splash-subtitle {
+    font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 6px;
+    opacity: 0; transform: translateY(8px);
+    animation: fadeInUp 1s ease 4.5s forwards;
+  }
+  @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .splash-flow, .splash-waves path, .splash-fronds .frond, .splash-bill, .bill-line, .bill-total-rule, .bill-total-text, .splash-title, .splash-subtitle {
+      animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important;
+    }
+  }
+  .tip-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .tip-row input[type=number] { max-width: 74px; flex: none; text-align: center; font-weight: 600; }
+
+  /* Sliding segmented control for tip type (same mechanism as Party/Family mode) */
+  .tip-type {
+    position: relative;
+    display: flex;
+    background: rgba(28, 59, 48, 0.06);
+    border-radius: 11px;
+    padding: 4px;
+    margin-bottom: 12px;
+  }
+  .tip-type .tip-pill-bg {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    background: var(--forest);
+    border-radius: 8px;
+    transition: transform .32s cubic-bezier(.65,0,.35,1);
+    z-index: 0;
+    box-shadow: 0 2px 6px rgba(28,59,48,0.25);
+  }
+  .tip-type label {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-width: 130px;
+    text-align: center;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--forest-light);
+    cursor: pointer;
+    background: transparent;
+    transition: color .32s ease;
+  }
+  .tip-type input { display: none; }
+  .tip-type label:has(input:checked) { color: #fff; }
+  .tip-type[data-tip="proportional"] .tip-pill-bg { transform: translateX(100%); }
+
+  /* Sliding segmented control for Party/Family mode */
+  .mode-toggle-seg {
+    position: relative;
+    display: flex;
+    background: rgba(28, 59, 48, 0.06);
+    border-radius: 11px;
+    padding: 4px;
+    margin-bottom: 4px;
+  }
+  .mode-toggle-seg .mode-pill-bg {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    background: var(--forest);
+    border-radius: 8px;
+    transition: transform .32s cubic-bezier(.65,0,.35,1);
+    z-index: 0;
+    box-shadow: 0 2px 6px rgba(28,59,48,0.25);
+  }
+  .mode-toggle-seg label {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    text-align: center;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--forest-light);
+    cursor: pointer;
+    background: transparent;
+    transition: color .32s ease;
+  }
+  .mode-toggle-seg label:has(input:checked) { color: #fff; }
+  .mode-toggle-seg[data-mode="family"] .mode-pill-bg { transform: translateX(100%); }
+  .mode-toggle-seg input { display: none; }
+
+  /* Sliding transition for content when mode switches */
+  #modeContent { overflow: hidden; }
+  #modeContent .mode-content-inner {
+    transition: transform .26s cubic-bezier(.4,0,.2,1), opacity .22s ease;
+    transform: translateX(0);
+    opacity: 1;
+  }
+  #modeContent .mode-content-inner.slide-out-left { transform: translateX(-26px); opacity: 0; }
+  #modeContent .mode-content-inner.slide-out-right { transform: translateX(26px); opacity: 0; }
+  #modeContent .mode-content-inner.slide-in-prep-left { transform: translateX(26px); opacity: 0; transition: none; }
+  #modeContent .mode-content-inner.slide-in-prep-right { transform: translateX(-26px); opacity: 0; transition: none; }
+  .menu-btn {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.92);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    z-index: 20;
+    box-shadow: 0 2px 10px rgba(28,43,37,0.1);
+  }
+  .menu-btn span { width: 4px; height: 4px; border-radius: 50%; background: var(--forest); }
+  .menu-panel {
+    position: fixed;
+    top: 0; right: 0;
+    width: 270px;
+    max-width: 82vw;
+    height: 100%;
+    background: var(--paper);
+    border-left: 1px solid var(--line);
+    box-shadow: -8px 0 24px rgba(28,43,37,0.12);
+    padding: 64px 16px 16px;
+    transform: translateX(100%);
+    transition: transform 0.25s cubic-bezier(.4,0,.2,1);
+    z-index: 15;
+    overflow-y: auto;
+  }
+  .menu-panel.open { transform: translateX(0); }
+  .menu-panel h3 { font-size: 12px; margin: 0 0 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--forest-light); font-weight: 700; }
+  .outing-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    gap: 10px;
+  }
+  .outing-item:hover { background: rgba(28,59,48,0.06); }
+  .outing-item.active { background: rgba(28,59,48,0.1); font-weight: 600; }
+  .outing-item-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+  .outing-item .del { border-radius: 8px; }
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(20,30,26,0.25);
+    z-index: 10;
+    display: none;
+    backdrop-filter: blur(1px);
+  }
+  .overlay.open { display: block; }
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(20,30,26,0.35);
+    z-index: 30;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--paper);
+    border-radius: 14px;
+    padding: 20px;
+    width: 100%;
+    max-width: 360px;
+    max-height: 82vh;
+    overflow-y: auto;
+    box-shadow: 0 12px 40px rgba(28,43,37,0.25);
+  }
+  .modal-box h3 { margin: 0 0 4px; font-size: 16px; }
+  .modal-box .muted { font-size: 12.5px; margin-bottom: 14px; }
+  .family-chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .family-chip {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+  .family-chip.selected { box-shadow: 0 0 0 2px currentColor inset; }
+  .save-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    color: #8a938c;
+    justify-content: center;
+    margin-top: 10px;
+    min-height: 16px;
+  }
+  .save-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #b7bfb9;
+    flex: none;
+    transition: background 0.2s ease;
+  }
+  .save-dot.saved { background: var(--forest-light); }
+  .save-dot.saving { background: var(--gold); animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .checkbox-label {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13.5px;
+    cursor: pointer;
+    background: rgba(28,59,48,0.05);
+    padding: 6px 10px 6px 8px;
+    border-radius: 20px;
+    border: 1px solid transparent;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .checkbox-label:has(input:checked) {
+    background: rgba(184,147,63,0.14);
+    border-color: rgba(184,147,63,0.35);
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div id="splashScreen" class="splash">
+  <div class="splash-flow"></div>
+  <svg class="splash-waves" viewBox="0 0 400 140" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path class="wave-1" d="M0,90 Q50,60 100,85 T200,80 T300,90 T400,75 V140 H0 Z" fill="#2b5645" fill-opacity="0.5"/>
+    <path class="wave-2" d="M0,105 Q60,80 120,100 T240,95 T400,105 V140 H0 Z" fill="#1c3b30" fill-opacity="0.65"/>
+  </svg>
+  <svg class="splash-fronds" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <g class="frond frond-a" transform="translate(40,60)">
+      <path d="M0,0 Q40,-14 90,0 Q40,14 0,0 Z" fill="#d4b46a" fill-opacity="0.22"/>
+    </g>
+    <g class="frond frond-b" transform="translate(340,90) rotate(150)">
+      <path d="M0,0 Q34,-12 76,0 Q34,12 0,0 Z" fill="#2b5645" fill-opacity="0.35"/>
+    </g>
+    <g class="frond frond-c" transform="translate(30,330) rotate(-40)">
+      <path d="M0,0 Q30,-11 68,0 Q30,11 0,0 Z" fill="#d4b46a" fill-opacity="0.18"/>
+    </g>
+    <g class="frond frond-d" transform="translate(360,320) rotate(60)">
+      <path d="M0,0 Q36,-13 80,0 Q36,13 0,0 Z" fill="#2b5645" fill-opacity="0.3"/>
+    </g>
+    <g class="frond frond-e" transform="translate(200,40) rotate(-15)">
+      <path d="M0,0 Q22,-9 50,0 Q22,9 0,0 Z" fill="#d4b46a" fill-opacity="0.16"/>
+    </g>
+  </svg>
+
+  <svg class="splash-bill" viewBox="0 0 140 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path class="bill-outline" d="M20,10 H120 V140 L106,150 L92,140 L78,150 L64,140 L50,150 L36,140 L20,150 Z"
+      fill="#faf7f0" stroke="#d4b46a" stroke-width="2.5"/>
+    <line class="bill-line l1" x1="34" y1="38" x2="106" y2="38" stroke="#1c3b30" stroke-width="3" stroke-linecap="round"/>
+    <line class="bill-line l2" x1="34" y1="58" x2="90" y2="58" stroke="#1c3b30" stroke-width="3" stroke-linecap="round" stroke-opacity="0.6"/>
+    <line class="bill-line l3" x1="34" y1="78" x2="98" y2="78" stroke="#1c3b30" stroke-width="3" stroke-linecap="round" stroke-opacity="0.6"/>
+    <line class="bill-line l4" x1="34" y1="98" x2="80" y2="98" stroke="#1c3b30" stroke-width="3" stroke-linecap="round" stroke-opacity="0.6"/>
+    <line class="bill-total-rule" x1="34" y1="112" x2="106" y2="112" stroke="#b8933f" stroke-width="2"/>
+    <text class="bill-total-text" x="106" y="130" text-anchor="end" font-family="Fraunces, serif" font-size="16" font-weight="600" fill="#b8933f">R•••</text>
+  </svg>
+
+  <div class="splash-title">Bill Splitter</div>
+  <div class="splash-subtitle" id="splashSubtitle">tallying it all up…</div>
+</div>
+<div id="undoToast" class="undo-toast"></div>
+
+<div class="menu-btn" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<div class="menu-panel" id="menuPanel">
+  <h3>Outings</h3>
+  <button class="primary" style="width:100%; margin-bottom:10px;" onclick="newOuting()">+ New outing</button>
+  <div id="outingsList"></div>
+</div>
+
+<div class="modal-overlay" id="familyModalOverlay" onclick="if(event.target===this) closeFamilyPicker()">
+  <div class="modal-box">
+    <h3 id="familyModalTitle">Family</h3>
+    <div class="muted" id="familyModalSubtitle">Tap an existing family, or add a new one.</div>
+    <div class="family-chip-list" id="familyChipList"></div>
+    <div class="row" style="margin-bottom:10px;">
+      <input type="text" id="newFamilyInput" placeholder="New family name">
+      <button class="primary" onclick="addNewFamilyFromModal()" style="flex:none;">Add</button>
+    </div>
+    <div class="row">
+      <button onclick="closeFamilyPicker()" style="flex:1;">Cancel</button>
+      <button style="flex:none; border-color:#a83f3f; color:#a83f3f;" onclick="clearFamilyFromModal()">No family</button>
+    </div>
+  </div>
+</div>
+
+<h1>Bill Splitter</h1>
+<p class="subtitle">Split a bill between friends, in Rand, with tip shared evenly. Optionally tag people with a family/group to see per-family totals too. Works fully offline.</p>
+
+<div class="card">
+  <h2 onclick="toggleWaitStep()" style="margin-bottom:12px;">While you wait for the bill<span class="step-chevron" id="waitChevron">▾</span></h2>
+  <div class="step-body" id="waitStepBody">
+  <div class="food-fun-grid">
+    <button class="food-fun-btn" onclick="openFoodFun('facts')">
+      <span class="ffb-icon">🤯</span>
+      <span class="ffb-label">Weird facts &amp; records</span>
+    </button>
+    <button class="food-fun-btn" onclick="openFoodFun('concepts')">
+      <span class="ffb-icon">📖</span>
+      <span class="ffb-label">Concepts &amp; kitchen hacks</span>
+    </button>
+    <button class="food-fun-btn" onclick="openFoodFun('dishes')">
+      <span class="ffb-icon">🍽️</span>
+      <span class="ffb-label">Dishes, ingredients &amp; origins</span>
+    </button>
+    <button class="food-fun-btn" onclick="openFoodFun('people')">
+      <span class="ffb-icon">👨‍🍳</span>
+      <span class="ffb-label">Famous food people</span>
+    </button>
+    <button class="food-fun-btn" onclick="openFoodFun('drinks')">
+      <span class="ffb-icon">🍸</span>
+      <span class="ffb-label">Drinks &amp; cocktails</span>
+    </button>
+    <button class="food-fun-btn" onclick="openFoodFun('etiquette')">
+      <span class="ffb-icon">🌍</span>
+      <span class="ffb-label">Dining etiquette worldwide</span>
+    </button>
+  </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="foodFunModalOverlay" onclick="if(event.target===this) closeFoodFun()">
+  <div class="modal-box food-modal-box">
+    <div class="food-modal-icon" id="foodFunIcon">🍽️</div>
+    <h3 id="foodFunTitle">Food fact</h3>
+    <div class="muted" id="foodFunSubtitle">A random bite while you wait.</div>
+    <div class="food-modal-body" id="foodFunBody">Loading<span class="food-loading-dots"></span></div>
+    <div class="row" style="margin-top:16px;">
+      <button onclick="closeFoodFun()" style="flex:1;">Close</button>
+      <button class="primary" id="foodFunAnotherBtn" onclick="showFoodFun(currentFoodFunType)" style="flex:1;">Give me another</button>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="padding-bottom:14px;">
+  <h2 onclick="toggleModeSelectStep()">Mode select<span class="step-chevron" id="modeSelectChevron">▾</span></h2>
+  <div class="step-body" id="modeSelectStepBody">
+  <div class="mode-toggle-seg" id="modeToggleRow" data-mode="party">
+    <div class="mode-pill-bg" id="modePillBg"></div>
+    <label><input type="radio" name="viewMode" value="party" checked onchange="setViewMode('party')"> Party mode</label>
+    <label><input type="radio" name="viewMode" value="family" onchange="setViewMode('family')"> Family mode</label>
+  </div>
+  <div class="muted" id="modeHint" style="font-size:12.5px;"></div>
+  </div>
+</div>
+
+<div id="modeContent"><div class="mode-content-inner" id="modeContentInner">
+<div class="card">
+  <h2 onclick="toggleStep('party')"><span class="step-num">1</span>Party<span class="step-chevron" id="partyChevron">▾</span></h2>
+  <div class="step-body" id="partyStepBody">
+  <div class="row">
+    <input type="text" id="nameInput" placeholder="Add a person's name">
+    <button class="primary" onclick="addPerson()">Add</button>
+  </div>
+  <ul class="plain" id="peopleList"></ul>
+  </div>
+</div>
+
+<div class="card">
+  <h2 onclick="toggleStep('items')"><span class="step-num">2</span>Items<span class="step-chevron" id="itemsChevron">▾</span></h2>
+  <div class="step-body" id="itemsStepBody">
+  <div class="row">
+    <input type="text" id="itemName" placeholder="Item description">
+    <input type="number" id="itemAmount" placeholder="R amount" min="0" step="0.01" style="max-width:110px;">
+  </div>
+  <div class="muted" style="margin-bottom:8px;">Split between:</div>
+  <div class="row" id="itemPeopleCheckboxes" style="flex-wrap:wrap; gap:8px;"></div>
+  <div class="row">
+    <button onclick="selectAllForItem()" style="flex:none;">Select all</button>
+    <button class="primary" id="itemSubmitBtn" onclick="addItem()" style="flex:1;">Add item</button>
+    <button id="itemCancelBtn" onclick="cancelEditItem()" style="flex:none; display:none;">Cancel</button>
+  </div>
+  <ul class="plain" id="itemsList"></ul>
+  </div>
+</div>
+
+<div class="card">
+  <h2 onclick="toggleStep('tip')"><span class="step-num">3</span>Tip<span class="step-chevron" id="tipChevron">▾</span></h2>
+  <div class="step-body" id="tipStepBody">
+  <div class="tip-type" id="tipTypeRow" data-tip="even">
+    <div class="tip-pill-bg" id="tipPillBg"></div>
+    <label><input type="radio" name="tipType" value="even" checked onchange="setTipType('even')"> Split evenly</label>
+    <label><input type="radio" name="tipType" value="proportional" onchange="setTipType('proportional')"> Proportional to spend</label>
+  </div>
+  <div class="tip-row">
+    <span>Tip percentage:</span>
+    <input type="number" id="tipPercent" value="10" min="0" step="1" onchange="render(); saveCurrentState();">
+    <span>%</span>
+    <span class="muted" id="tipTypeHint">(split evenly among everyone)</span>
+  </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 onclick="toggleStep('totals')"><span class="step-num">4</span>Totals<span class="step-chevron" id="totalsChevron">▾</span></h2>
+  <div class="step-body" id="totalsStepBody">
+  <div id="familyTotalsWrap" style="display:none; margin-bottom:16px;">
+    <div class="muted" style="font-weight:600; margin-bottom:6px;">By family</div>
+    <table class="totals-table" id="familyTotalsTable"></table>
+  </div>
+  <table class="totals-table" id="totalsTable"></table>
+  <div class="grand">
+    <span>Bill total</span>
+    <span id="billTotal">R0.00</span>
+  </div>
+  <div class="grand" id="billTipRow" style="color:var(--gold); font-weight:600;">
+    <span>Tip<span class="muted" id="billTipPercentLabel" style="margin-left:5px; font-weight:400;"></span></span>
+    <span id="billTipAmount">R0.00</span>
+  </div>
+  <div class="grand hero">
+    <span>Total incl. tip</span>
+    <span id="billTotalTip">R0.00</span>
+  </div>
+  <button class="gold" onclick="downloadPDF()" style="width:100%; margin-top:16px;">Download bill (PDF)</button>
+  <button onclick="sharePDF()" style="width:100%; margin-top:8px;">Share bill (PDF)</button>
+  </div>
+</div>
+</div></div>
+
+<div class="card" style="text-align:center;">
+  <button class="primary" style="width:100%; padding:12px;" onclick="manualSave()">Save outing</button>
+  <div class="save-status" id="saveStatus"><span class="save-dot" id="saveDot"></span><span id="saveStatusText">No changes yet</span></div>
+</div>
+
+<div class="card">
+  <button onclick="resetAll()" style="color:#a83f3f;">Clear everything</button>
+</div>
+
+<script>
+let people = [];
+let items = [];
+let groups = {}; // personName -> family/group label ('' = ungrouped)
+let viewMode = 'party'; // 'party' or 'family'
+let collapsedGroups = {}; // family name -> bool, session-only UI state
+let collapsedSteps = { party: {}, family: {} }; // viewMode -> step key -> bool, session-only UI state (which cards are collapsed), independent per mode
+
+function toggleStep(key) {
+  const modeSteps = collapsedSteps[viewMode];
+  modeSteps[key] = !modeSteps[key];
+  applyStepCollapse(key);
+}
+
+function applyStepCollapse(key) {
+  const collapsed = !!collapsedSteps[viewMode][key];
+  const body = document.getElementById(key + 'StepBody');
+  const chevron = document.getElementById(key + 'Chevron');
+  const heading = chevron ? chevron.closest('h2') : null;
+  if (body) body.classList.toggle('collapsed', collapsed);
+  if (chevron) chevron.textContent = collapsed ? '▸' : '▾';
+  if (heading) heading.classList.toggle('collapsed', collapsed);
+}
+
+function applyAllStepCollapse() {
+  ['party', 'items', 'tip', 'totals'].forEach(applyStepCollapse);
+}
+
+let waitCollapsed = false; // session-only UI state for the "While you wait" card, shared across Party/Family mode
+function toggleWaitStep() {
+  waitCollapsed = !waitCollapsed;
+  applyWaitStepCollapse();
+}
+function applyWaitStepCollapse() {
+  const body = document.getElementById('waitStepBody');
+  const chevron = document.getElementById('waitChevron');
+  const heading = chevron ? chevron.closest('h2') : null;
+  if (body) body.classList.toggle('collapsed', waitCollapsed);
+  if (chevron) chevron.textContent = waitCollapsed ? '▸' : '▾';
+  if (heading) heading.classList.toggle('collapsed', waitCollapsed);
+}
+
+let modeSelectCollapsed = false; // session-only UI state for the Mode select card, shared across Party/Family mode
+function toggleModeSelectStep() {
+  modeSelectCollapsed = !modeSelectCollapsed;
+  applyModeSelectCollapse();
+}
+function applyModeSelectCollapse() {
+  const body = document.getElementById('modeSelectStepBody');
+  const chevron = document.getElementById('modeSelectChevron');
+  const heading = chevron ? chevron.closest('h2') : null;
+  if (body) body.classList.toggle('collapsed', modeSelectCollapsed);
+  if (chevron) chevron.textContent = modeSelectCollapsed ? '▸' : '▾';
+  if (heading) heading.classList.toggle('collapsed', modeSelectCollapsed);
+}
+let editingItemIndex = null;
+
+// ---- Undo for destructive actions ----
+// One-level undo: snapshot people/items/groups right before a destructive
+// change, then offer a toast to restore it. Keeps confirm() dialogs as a
+// first line of defense but gives a real safety net if you tap through one.
+let _undoSnapshot = null;
+let _undoTimer = null;
+
+function snapshotState() {
+  return JSON.parse(JSON.stringify({ people, items, groups }));
+}
+
+function showUndoToast(message) {
+  _undoSnapshot = snapshotState();
+  const toast = document.getElementById('undoToast');
+  clearTimeout(_undoTimer);
+  toast.innerHTML = `<span class="msg">${message}</span><button onclick="undoLastAction()">Undo</button>`;
+  toast.classList.add('show');
+  _undoTimer = setTimeout(() => { toast.classList.remove('show'); _undoSnapshot = null; }, 6000);
+}
+
+function undoLastAction() {
+  if (!_undoSnapshot) return;
+  people = _undoSnapshot.people;
+  items = _undoSnapshot.items;
+  groups = _undoSnapshot.groups;
+  _undoSnapshot = null;
+  clearTimeout(_undoTimer);
+  document.getElementById('undoToast').classList.remove('show');
+  render();
+  saveCurrentState();
+}
+
+// ---- Per-mode data isolation ----
+// Party mode and Family mode each keep their own people/items/groups/tip settings,
+// so switching modes never mixes data — but nothing is lost when you switch back.
+function defaultModeData() {
+  return { people: [], items: [], groups: {}, tipPercent: '10', tipType: 'even' };
+}
+
+function ensureModes(outing) {
+  if (outing.modes) return;
+  const existing = {
+    people: outing.people || [],
+    items: outing.items || [],
+    groups: outing.groups || {},
+    tipPercent: outing.tipPercent || '10',
+    tipType: outing.tipType || 'even'
+  };
+  const mode = outing.viewMode || 'party';
+  outing.modes = { party: defaultModeData(), family: defaultModeData() };
+  outing.modes[mode] = existing;
+  delete outing.people; delete outing.items; delete outing.groups; delete outing.tipPercent; delete outing.tipType;
+}
+
+function captureWorkingVarsInto(modeData) {
+  modeData.people = people;
+  modeData.items = items;
+  modeData.groups = groups;
+  modeData.tipPercent = document.getElementById('tipPercent').value;
+  modeData.tipType = getTipType();
+}
+
+function applyModeData(modeData) {
+  people = modeData.people || [];
+  groups = modeData.groups || {};
+  items = (modeData.items || [])
+    .map(i => i.people ? i : { name: i.name, amount: i.amount, people: i.person ? [i.person] : [] })
+    .filter(i => i.people.length > 0)
+    .map(i => ({ ...i, qty: i.qty || 1 }));
+  document.getElementById('tipPercent').value = modeData.tipPercent || '10';
+  const tipTypeToUse = modeData.tipType || 'even';
+  const tipTypeRadio = document.querySelector(`input[name="tipType"][value="${tipTypeToUse}"]`);
+  if (tipTypeRadio) tipTypeRadio.checked = true;
+  const tipTypeRowEl = document.getElementById('tipTypeRow');
+  if (tipTypeRowEl) tipTypeRowEl.setAttribute('data-tip', tipTypeToUse);
+}
+
+function setTipType(type) {
+  const tipTypeRowEl = document.getElementById('tipTypeRow');
+  if (tipTypeRowEl) tipTypeRowEl.setAttribute('data-tip', type);
+  render();
+  saveCurrentState();
+}
+
+// ---- Outings storage ----
+let outings = JSON.parse(localStorage.getItem('outings') || '[]');
+let currentOutingId = localStorage.getItem('currentOutingId');
+
+function saveOutings() {
+  localStorage.setItem('outings', JSON.stringify(outings));
+  localStorage.setItem('currentOutingId', currentOutingId);
+}
+
+let _autosaveTimer = null;
+
+function setSaveStatus(state) {
+  const dot = document.getElementById('saveDot');
+  const text = document.getElementById('saveStatusText');
+  if (!dot || !text) return;
+  dot.className = 'save-dot' + (state === 'saving' ? ' saving' : state === 'saved' ? ' saved' : '');
+  if (state === 'saving') text.textContent = 'Saving…';
+  else if (state === 'saved') text.textContent = 'Saved ' + new Date().toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit' });
+  else text.textContent = 'No changes yet';
+}
+
+function saveCurrentState() {
+  if (!currentOutingId) return;
+  setSaveStatus('saving');
+  clearTimeout(_autosaveTimer);
+  _autosaveTimer = setTimeout(() => {
+    const outing = outings.find(o => o.id === currentOutingId);
+    if (!outing) return;
+    ensureModes(outing);
+    captureWorkingVarsInto(outing.modes[viewMode]);
+    outing.viewMode = viewMode;
+    saveOutings();
+    renderOutingsList();
+    setSaveStatus('saved');
+  }, 500);
+}
+
+function manualSave() {
+  clearTimeout(_autosaveTimer);
+  const outing = outings.find(o => o.id === currentOutingId);
+  if (outing) {
+    ensureModes(outing);
+    captureWorkingVarsInto(outing.modes[viewMode]);
+    outing.viewMode = viewMode;
+    saveOutings();
+    renderOutingsList();
+  }
+  setSaveStatus('saved');
+}
+
+function newOuting() {
+  const name = prompt('Name this outing:', 'Outing ' + (outings.length + 1));
+  if (name === null) return;
+  const label = name.trim() || ('Outing ' + (outings.length + 1));
+  const outing = { id: Date.now().toString(), label, modes: { party: defaultModeData(), family: defaultModeData() }, viewMode: 'party' };
+  outings.push(outing);
+  currentOutingId = outing.id;
+  loadOuting(currentOutingId);
+  saveOutings();
+  toggleMenu();
+}
+
+function renameOuting(id) {
+  const outing = outings.find(o => o.id === id);
+  if (!outing) return;
+  const name = prompt('Rename outing:', outing.label);
+  if (name === null || !name.trim()) return;
+  outing.label = name.trim();
+  saveOutings();
+  renderOutingsList();
+}
+
+function loadOuting(id) {
+  const outing = outings.find(o => o.id === id);
+  if (!outing) return;
+  currentOutingId = id;
+  ensureModes(outing);
+  viewMode = outing.viewMode || 'party';
+  applyModeData(outing.modes[viewMode]);
+  applyAllStepCollapse();
+  saveOutings();
+  render();
+  renderOutingsList();
+  const md = outing.modes[viewMode];
+  setSaveStatus((md.people && md.people.length) || (md.items && md.items.length) ? 'saved' : 'idle');
+}
+
+function toggleMenu() {
+  document.getElementById('menuPanel').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+
+function renderOutingsList() {
+  const list = document.getElementById('outingsList');
+  list.innerHTML = '';
+  if (outings.length === 0) {
+    list.innerHTML = '<div class="empty">No outings yet.</div>';
+    return;
+  }
+  outings.slice().reverse().forEach(o => {
+    const div = document.createElement('div');
+    div.className = 'outing-item' + (o.id === currentOutingId ? ' active' : '');
+    const date = new Date(parseInt(o.id)).toLocaleDateString('en-ZA');
+    div.innerHTML = `<span onclick="loadOuting('${o.id}')" style="flex:1; min-width:0;">${o.label}<div class="muted" style="font-size:11px;">${date}</div></span>
+      <span class="outing-item-actions">
+        <button class="del del-icon" style="border-color:#ccc;color:#666;" onclick="duplicateOuting('${o.id}')" title="Duplicate">⧉</button>
+        <button class="del del-icon" style="border-color:#ccc;color:#666;" onclick="renameOuting('${o.id}')" title="Rename">✎</button>
+        <button class="del del-icon" onclick="deleteOuting('${o.id}')" title="Delete">✕</button>
+      </span>`;
+    list.appendChild(div);
+  });
+}
+
+function copyModeData(md) {
+  return {
+    people: [...(md.people || [])],
+    items: (md.items || []).map(i => ({ ...i, people: [...i.people] })),
+    groups: { ...(md.groups || {}) },
+    tipPercent: md.tipPercent || '10',
+    tipType: md.tipType || 'even'
+  };
+}
+
+function duplicateOuting(id) {
+  const outing = outings.find(o => o.id === id);
+  if (!outing) return;
+  ensureModes(outing);
+  const copy = {
+    id: Date.now().toString(),
+    label: outing.label + ' (copy)',
+    modes: { party: copyModeData(outing.modes.party), family: copyModeData(outing.modes.family) },
+    viewMode: outing.viewMode || 'party'
+  };
+  outings.push(copy);
+  currentOutingId = copy.id;
+  loadOuting(currentOutingId);
+  saveOutings();
+  toggleMenu();
+}
+
+function deleteOuting(id) {
+  if (!confirm('Delete this outing?')) return;
+  outings = outings.filter(o => o.id !== id);
+  if (currentOutingId === id) {
+    if (outings.length > 0) {
+      loadOuting(outings[outings.length - 1].id);
+    } else {
+      currentOutingId = null;
+      people = [];
+      items = [];
+      groups = {};
+      viewMode = 'party';
+      render();
+    }
+  }
+  saveOutings();
+  renderOutingsList();
+}
+
+function addPerson() {
+  const input = document.getElementById('nameInput');
+  const name = input.value.trim();
+  if (!name) return;
+  if (people.includes(name)) { input.value = ''; return; }
+  people.push(name);
+  input.value = '';
+  render();
+  saveCurrentState();
+}
+
+function editPerson(oldName) {
+  const newName = prompt('Edit name:', oldName);
+  if (newName === null) return;
+  const trimmed = newName.trim();
+  if (!trimmed) { alert('Name can\'t be empty.'); return; }
+  if (trimmed !== oldName && people.includes(trimmed)) {
+    alert(`${trimmed} is already in this outing.`);
+    return;
+  }
+  people = people.map(p => p === oldName ? trimmed : p);
+  items.forEach(i => { i.people = i.people.map(p => p === oldName ? trimmed : p); });
+  if (trimmed !== oldName && Object.prototype.hasOwnProperty.call(groups, oldName)) {
+    groups[trimmed] = groups[oldName];
+    delete groups[oldName];
+  }
+  render();
+  saveCurrentState();
+}
+
+function removePerson(name) {
+  const affected = items.filter(i => i.people.includes(name));
+  if (affected.length > 0) {
+    if (!confirm(`${name} is on ${affected.length} item(s). Removing them will also remove those items if no one else shares them, otherwise just unassign them from those items. Continue?`)) return;
+  }
+  showUndoToast(`Removed ${name}`);
+  people = people.filter(p => p !== name);
+  items.forEach(i => { i.people = i.people.filter(p => p !== name); });
+  items = items.filter(i => i.people.length > 0);
+  delete groups[name];
+  render();
+  saveCurrentState();
+}
+
+let familyModalPerson = null;
+
+function editGroup(name) {
+  familyModalPerson = name;
+  document.getElementById('familyModalTitle').textContent = `Family for ${name}`;
+  document.getElementById('newFamilyInput').value = '';
+  renderFamilyChips();
+  document.getElementById('familyModalOverlay').classList.add('open');
+}
+
+function existingFamilyNames() {
+  const names = [];
+  Object.values(groups).forEach(g => { if (g && !names.includes(g)) names.push(g); });
+  return names;
+}
+
+function renderFamilyChips() {
+  const list = document.getElementById('familyChipList');
+  const names = existingFamilyNames();
+  if (names.length === 0) {
+    list.innerHTML = '<span class="muted">No families yet — add one below.</span>';
+    return;
+  }
+  const current = familyModalPerson ? (groups[familyModalPerson] || '') : '';
+  list.innerHTML = '';
+  names.forEach(g => {
+    const color = familyColor(g);
+    const chip = document.createElement('span');
+    chip.className = 'family-chip' + (g === current ? ' selected' : '');
+    chip.style.cssText = `background:${color.bg}; color:${color.text}; display:inline-flex; align-items:center; gap:6px;`;
+
+    const label = document.createElement('span');
+    label.textContent = g;
+    label.style.cursor = 'pointer';
+    label.onclick = () => selectFamilyForPerson(g);
+    chip.appendChild(label);
+
+    const del = document.createElement('span');
+    del.textContent = '✕';
+    del.title = `Delete "${g}" family group entirely`;
+    del.style.cssText = 'cursor:pointer; opacity:0.6; font-size:11px; width:16px; height:16px; display:inline-flex; align-items:center; justify-content:center; flex:none;';
+    del.onclick = (e) => { e.stopPropagation(); deleteFamilyGroup(g); };
+    chip.appendChild(del);
+
+    list.appendChild(chip);
+  });
+}
+
+function selectFamilyForPerson(g) {
+  if (!familyModalPerson) return;
+  groups[familyModalPerson] = g;
+  closeFamilyPicker();
+  render();
+  saveCurrentState();
+}
+
+function addNewFamilyFromModal() {
+  const input = document.getElementById('newFamilyInput');
+  const trimmed = input.value.trim();
+  if (!trimmed) return;
+  selectFamilyForPerson(trimmed);
+}
+
+function clearFamilyFromModal() {
+  if (!familyModalPerson) return;
+  delete groups[familyModalPerson];
+  closeFamilyPicker();
+  render();
+  saveCurrentState();
+}
+
+function deleteFamilyGroup(g) {
+  const members = Object.keys(groups).filter(p => groups[p] === g);
+  if (!confirm(`Delete the "${g}" family group? ${members.length} ${members.length === 1 ? 'person' : 'people'} will become ungrouped (no one is removed from the bill).`)) return;
+  showUndoToast(`Deleted "${g}" family group`);
+  members.forEach(p => delete groups[p]);
+  delete collapsedGroups[g];
+  renderFamilyChips();
+  render();
+  saveCurrentState();
+}
+
+function closeFamilyPicker() {
+  document.getElementById('familyModalOverlay').classList.remove('open');
+  familyModalPerson = null;
+}
+
+function selectAllForItem() {
+  document.querySelectorAll('#itemPeopleCheckboxes input[type=checkbox]').forEach(cb => cb.checked = true);
+}
+
+function itemMergeKey(item) {
+  return item.name.trim().toLowerCase() + '|' + item.amount + '|' + [...item.people].sort().join(',');
+}
+
+function addItem() {
+  const nameInput = document.getElementById('itemName');
+  const amountInput = document.getElementById('itemAmount');
+  const name = nameInput.value.trim();
+  const amount = parseFloat(amountInput.value);
+  const checked = Array.from(document.querySelectorAll('#itemPeopleCheckboxes input[type=checkbox]:checked')).map(cb => cb.value);
+  if (!name || isNaN(amount) || amount <= 0 || checked.length === 0) {
+    alert('Add a name, an amount, and tick who it\'s for.');
+    return;
+  }
+  if (editingItemIndex !== null) {
+    const existingQty = items[editingItemIndex].qty || 1;
+    const updated = { name, amount, qty: existingQty, people: checked };
+    const key = itemMergeKey(updated);
+    const matchIdx = items.findIndex((it, i) => i !== editingItemIndex && itemMergeKey(it) === key);
+    if (matchIdx !== -1) {
+      items[matchIdx].qty = (items[matchIdx].qty || 1) + existingQty;
+      items.splice(editingItemIndex, 1);
+    } else {
+      items[editingItemIndex] = updated;
+    }
+    editingItemIndex = null;
+  } else {
+    const newItem = { name, amount, qty: 1, people: checked };
+    const key = itemMergeKey(newItem);
+    const matchIdx = items.findIndex(it => itemMergeKey(it) === key);
+    if (matchIdx !== -1) {
+      items[matchIdx].qty = (items[matchIdx].qty || 1) + 1;
+    } else {
+      items.push(newItem);
+    }
+  }
+  nameInput.value = '';
+  amountInput.value = '';
+  setItemFormMode(false);
+  render();
+  saveCurrentState();
+}
+
+function editItem(index) {
+  editingItemIndex = index;
+  const item = items[index];
+  document.getElementById('itemName').value = item.name;
+  document.getElementById('itemAmount').value = item.amount;
+  setItemFormMode(true);
+  render();
+  document.getElementById('itemName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function cancelEditItem() {
+  editingItemIndex = null;
+  document.getElementById('itemName').value = '';
+  document.getElementById('itemAmount').value = '';
+  setItemFormMode(false);
+  render();
+}
+
+function setItemFormMode(editing) {
+  const submitBtn = document.getElementById('itemSubmitBtn');
+  const cancelBtn = document.getElementById('itemCancelBtn');
+  submitBtn.textContent = editing ? 'Update item' : 'Add item';
+  cancelBtn.style.display = editing ? '' : 'none';
+}
+
+function duplicateItem(index) {
+  const item = items[index];
+  const copy = { name: item.name, amount: item.amount, qty: 1, people: [...item.people] };
+  items.splice(index + 1, 0, copy);
+  if (editingItemIndex !== null && index < editingItemIndex) editingItemIndex++;
+  saveCurrentState();
+  editItem(index + 1);
+}
+
+function decrementItemQty(index) {
+  const item = items[index];
+  if ((item.qty || 1) <= 1) { removeItem(index); return; }
+  item.qty -= 1;
+  render();
+  saveCurrentState();
+}
+
+function removeItem(index) {
+  const removedName = items[index] ? items[index].name : 'item';
+  showUndoToast(`Removed ${removedName}`);
+  items.splice(index, 1);
+  if (editingItemIndex === index) { cancelEditItem(); return; }
+  if (editingItemIndex !== null && index < editingItemIndex) editingItemIndex--;
+  render();
+  saveCurrentState();
+}
+
+function resetAll() {
+  if (!confirm('Clear all people and items?')) return;
+  showUndoToast('Cleared everyone and all items');
+  people = [];
+  items = [];
+  groups = {};
+  render();
+  saveCurrentState();
+}
+
+function formatR(n) {
+  return 'R' + n.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function familyColor(name) {
+  if (name === 'Ungrouped') return { dot: '#9aa39c', text: '#5c655f', bg: 'rgba(120,130,122,0.15)' };
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  const hue = hash % 360;
+  return {
+    dot: `hsl(${hue}, 55%, 42%)`,
+    text: `hsl(${hue}, 45%, 28%)`,
+    bg: `hsl(${hue}, 60%, 92%)`
+  };
+}
+
+function toggleGroupCollapse(name) {
+  collapsedGroups[name] = !collapsedGroups[name];
+  render();
+}
+
+function buildItemDisplayGroups() {
+  const useFamily = viewMode === 'family' && people.some(p => groups[p]);
+  const buckets = new Map(); // key -> { label, entries: [], total: 0 }
+
+  function bucket(key, label) {
+    if (!buckets.has(key)) buckets.set(key, { label, entries: [], total: 0 });
+    return buckets.get(key);
+  }
+
+  items.forEach((item, idx) => {
+    const lineTotal = item.amount * (item.qty || 1);
+    let key, label;
+    if (useFamily) {
+      const fams = [...new Set(item.people.map(p => groups[p] || 'Ungrouped'))];
+      if (fams.length === 1) { key = 'f:' + fams[0]; label = fams[0]; }
+      else { key = 'shared'; label = 'Shared'; }
+    } else {
+      if (item.people.length === 1) { key = 'p:' + item.people[0]; label = item.people[0]; }
+      else { key = 'shared'; label = 'Shared'; }
+    }
+    const b = bucket(key, label);
+    b.entries.push({ item, idx });
+    b.total += lineTotal;
+  });
+
+  let orderedKeys;
+  if (useFamily) {
+    const gNames = [];
+    people.forEach(p => { const g = groups[p] || 'Ungrouped'; if (!gNames.includes(g)) gNames.push(g); });
+    orderedKeys = gNames.map(g => 'f:' + g).filter(k => buckets.has(k));
+  } else {
+    orderedKeys = people.map(p => 'p:' + p).filter(k => buckets.has(k));
+  }
+  if (buckets.has('shared')) orderedKeys.push('shared');
+  buckets.forEach((v, k) => { if (!orderedKeys.includes(k)) orderedKeys.push(k); });
+
+  return orderedKeys.map(k => buckets.get(k));
+}
+
+function render() {
+  const peopleList = document.getElementById('peopleList');
+  const checkboxes = document.getElementById('itemPeopleCheckboxes');
+  const itemsList = document.getElementById('itemsList');
+  const totalsTable = document.getElementById('totalsTable');
+
+  const modeRadio = document.querySelector(`input[name="viewMode"][value="${viewMode}"]`);
+  if (modeRadio) modeRadio.checked = true;
+  const modeToggleRowEl = document.getElementById('modeToggleRow');
+  if (modeToggleRowEl) modeToggleRowEl.setAttribute('data-mode', viewMode);
+  const modeHint = document.getElementById('modeHint');
+  if (modeHint) modeHint.textContent = viewMode === 'family'
+    ? 'Tag each person with their family below, and totals will show both per-family and per-person amounts.'
+    : 'One flat list of people — switch to Family mode to group people (e.g. by household) and see per-family totals.';
+
+  peopleList.innerHTML = '';
+  checkboxes.innerHTML = '';
+  if (people.length === 0) {
+    peopleList.innerHTML = '<li class="empty">No people added yet.</li>';
+    checkboxes.innerHTML = '<span class="empty">Add people first.</span>';
+  }
+  people.forEach(name => {
+    const li = document.createElement('li');
+    const groupLabel = groups[name] ? groups[name] : '';
+    const famColor = groupLabel ? familyColor(groupLabel) : null;
+    const familyBtn = viewMode === 'family'
+      ? (groupLabel
+          ? `<button class="del" style="border-color:${famColor.dot}; color:${famColor.text}; background:${famColor.bg};" onclick="editGroup('${name.replace(/'/g,"\\'")}')">${groupLabel}</button>`
+          : `<button class="del" style="border-color:#ccc;color:#666;" onclick="editGroup('${name.replace(/'/g,"\\'")}')">+ Family</button>`)
+      : '';
+    li.innerHTML = `<span style="display:flex; align-items:center; gap:6px;">${name}<button class="del" style="border-color:#ccc;color:#666; padding:2px 8px; font-size:11px;" onclick="editPerson('${name.replace(/'/g,"\\'")}')">Edit</button></span><span style="display:flex; align-items:center; gap:6px;">${familyBtn}<button class="del" onclick="removePerson('${name.replace(/'/g,"\\'")}')">Remove</button></span>`;
+    peopleList.appendChild(li);
+
+    const label = document.createElement('label');
+    label.className = 'checkbox-label';
+    const isChecked = editingItemIndex !== null && items[editingItemIndex] && items[editingItemIndex].people.includes(name);
+    label.innerHTML = `<input type="checkbox" value="${name.replace(/"/g,'&quot;')}" ${isChecked ? 'checked' : ''} style="flex:none; width:15px; height:15px; accent-color:#1c3b30;"> ${name}`;
+    checkboxes.appendChild(label);
+  });
+
+  itemsList.innerHTML = '';
+  if (items.length === 0) {
+    itemsList.innerHTML = '<li class="empty">No items added yet.</li>';
+  } else {
+    const itemGroups = buildItemDisplayGroups();
+    itemGroups.forEach((grp, gIdx) => {
+      const headerLi = document.createElement('li');
+      headerLi.style.cssText = `border-bottom:none; padding:${gIdx === 0 ? 4 : 16}px 2px 4px; display:flex; justify-content:space-between; align-items:baseline;`;
+      headerLi.innerHTML = `<span class="muted" style="font-weight:700; text-transform:uppercase; font-size:11px; letter-spacing:0.4px; color:#7c8880;">${grp.label}</span><span class="muted" style="font-weight:600; font-size:12px;">${formatR(grp.total)}</span>`;
+      itemsList.appendChild(headerLi);
+      grp.entries.forEach(({ item, idx }) => {
+        const li = document.createElement('li');
+        li.style.cssText = 'padding-left:10px; border-left:2px solid rgba(28,59,48,0.08);' + (idx === editingItemIndex ? ' background: rgba(184,147,63,0.1); border-radius:8px; padding:10px 8px 10px 10px;' : '');
+        const qty = item.qty || 1;
+        const lineTotal = item.amount * qty;
+        const who = item.people.length === people.length ? 'everyone' : item.people.join(', ');
+        const share = lineTotal / item.people.length;
+        const nameLabel = qty > 1 ? `${item.name} <span class="item-meta">×${qty}</span>` : item.name;
+        li.innerHTML = `<span><span class="item-name">${nameLabel}</span> <span class="item-meta">— ${who}${item.people.length > 1 ? ` (${formatR(share)} each)` : ''}</span></span>
+          <span style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+          ${formatR(lineTotal)}
+          <button class="del" style="border-color:#ccc;color:#666;" onclick="editItem(${idx})">Edit</button>
+          ${qty > 1 ? `<button class="del del-icon" style="border-color:#ccc;color:#666;" onclick="decrementItemQty(${idx})" title="One fewer">−</button>` : ''}
+          <button class="del del-icon" style="border-color:#ccc;color:#666;" onclick="duplicateItem(${idx})" title="Add another (same people merges into ×N, different people becomes a new line)">+</button>
+          <button class="del" onclick="removeItem(${idx})">Remove</button></span>`;
+        itemsList.appendChild(li);
+      });
+    });
+  }
+
+  const { billTotal, tipPercent, tipTotal, tipByPerson, subtotals, hasGroups, groupNames, groupSubtotals, groupTips } = computeBreakdown();
+
+  // The old standalone "By family" summary table is retired — its info now lives
+  // in the collapsible family headers below, so nothing is shown twice.
+  const familyWrap = document.getElementById('familyTotalsWrap');
+  if (familyWrap) familyWrap.style.display = 'none';
+
+  totalsTable.innerHTML = '';
+  if (people.length === 0) {
+    totalsTable.innerHTML = '<tr><td class="empty">Add people to see totals.</td></tr>';
+  } else if (viewMode === 'family' && hasGroups && groupNames.length > 1) {
+    // One colored, collapsible block per family — the family's total is visible
+    // right on the header, so you don't need to scan every person to get the gist.
+    groupNames.forEach((g, gIdx) => {
+      const color = familyColor(g);
+      const collapsed = !!collapsedGroups[g];
+      const sub = groupSubtotals[g] || 0;
+      const tipShare = groupTips[g] || 0;
+      const withTip = sub + tipShare;
+      const members = people.filter(p => (groups[p] || 'Ungrouped') === g);
+
+      const headerRow = document.createElement('tr');
+      headerRow.style.cursor = 'pointer';
+      headerRow.setAttribute('onclick', `toggleGroupCollapse('${g.replace(/'/g, "\\'")}')`);
+      headerRow.innerHTML = `<td colspan="2" style="padding-top:16px; padding-bottom:8px; border-bottom:2px solid ${color.dot};">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <span style="display:flex; align-items:center; gap:8px; font-weight:700; color:${color.text};">
+            <span style="width:10px; height:10px; border-radius:50%; background:${color.dot}; display:inline-block; flex:none;"></span>
+            ${g}
+            <span class="muted" style="font-weight:400; font-size:11px;">${members.length} ${members.length === 1 ? 'person' : 'people'}</span>
+          </span>
+          <span style="display:flex; align-items:center; gap:8px;">
+            <span style="font-weight:700; color:${color.text};">${formatR(withTip)}</span>
+            <span style="font-size:11px; color:#999; width:12px; display:inline-flex; justify-content:center; flex:none;">${collapsed ? '▸' : '▾'}</span>
+          </span>
+        </div>
+        <div class="breakdown" style="margin-top:2px;"><span>${formatR(sub)} bill</span><span class="sep">·</span><span class="tip-part">${formatR(tipShare)} tip</span></div>
+      </td>`;
+      totalsTable.appendChild(headerRow);
+
+      if (!collapsed) {
+        members.forEach(p => {
+          const psub = subtotals[p] || 0;
+          const ptip = tipByPerson[p] || 0;
+          const pwithTip = psub + ptip;
+          const row = document.createElement('tr');
+          row.innerHTML = `<td style="padding-left:18px; border-left:3px solid ${color.bg};">${p}<div class="breakdown"><span>${formatR(psub)} bill</span><span class="sep">·</span><span class="tip-part">${formatR(ptip)} tip</span></div></td>
+            <td class="amount">${formatR(pwithTip)}</td>`;
+          totalsTable.appendChild(row);
+        });
+      }
+    });
+  } else {
+    people.forEach(p => {
+      const sub = subtotals[p] || 0;
+      const tipShare = tipByPerson[p] || 0;
+      const withTip = sub + tipShare;
+      const row = document.createElement('tr');
+      row.innerHTML = `<td>${p}<div class="breakdown"><span>${formatR(sub)} bill</span><span class="sep">·</span><span class="tip-part">${formatR(tipShare)} tip</span></div></td>
+        <td class="amount">${formatR(withTip)}</td>`;
+      totalsTable.appendChild(row);
+    });
+  }
+
+  const hint = document.getElementById('tipTypeHint');
+  if (hint) hint.textContent = document.querySelector('input[name="tipType"]:checked')?.value === 'proportional'
+    ? '(each person tips based on what they ordered)'
+    : '(split evenly among everyone)';
+
+  document.getElementById('billTotal').textContent = formatR(billTotal);
+  document.getElementById('billTipAmount').textContent = formatR(tipTotal);
+  const tipPctLabel = document.getElementById('billTipPercentLabel');
+  if (tipPctLabel) tipPctLabel.textContent = `(${tipPercent}%)`;
+  document.getElementById('billTotalTip').textContent = formatR(billTotal + tipTotal);
+}
+
+function getTipType() {
+  const el = document.querySelector('input[name="tipType"]:checked');
+  return el ? el.value : 'even';
+}
+
+function setViewMode(mode) {
+  const newMode = mode === 'family' ? 'family' : 'party';
+  if (newMode === viewMode) return;
+
+  // Direction: moving to family slides content left (new content enters from right); moving to party slides right.
+  const goingToFamily = newMode === 'family';
+  const toggleRow = document.getElementById('modeToggleRow');
+  if (toggleRow) toggleRow.setAttribute('data-mode', newMode);
+
+  const inner = document.getElementById('modeContentInner');
+  const outClass = goingToFamily ? 'slide-out-left' : 'slide-out-right';
+  const prepClass = goingToFamily ? 'slide-in-prep-left' : 'slide-in-prep-right';
+
+  function applyDataAndRender() {
+    const outing = outings.find(o => o.id === currentOutingId);
+    if (outing) {
+      ensureModes(outing);
+      captureWorkingVarsInto(outing.modes[viewMode]);
+      viewMode = newMode;
+      applyModeData(outing.modes[viewMode]);
+      outing.viewMode = viewMode;
+      saveOutings();
+    } else {
+      viewMode = newMode;
+    }
+    editingItemIndex = null;
+    setItemFormMode(false);
+    document.getElementById('itemName').value = '';
+    document.getElementById('itemAmount').value = '';
+    document.getElementById('nameInput').value = '';
+    applyAllStepCollapse();
+    render();
+    renderOutingsList();
+    setSaveStatus('saved');
+  }
+
+  if (!inner) { applyDataAndRender(); return; }
+
+  inner.classList.add(outClass);
+  window.setTimeout(() => {
+    applyDataAndRender();
+    inner.classList.remove(outClass);
+    inner.classList.add(prepClass);
+    // Force reflow so the prep position is applied before transitioning in
+    void inner.offsetWidth;
+    requestAnimationFrame(() => {
+      inner.classList.remove(prepClass);
+    });
+  }, 190);
+}
+
+function computeBreakdown() {
+  const tipPercent = parseFloat(document.getElementById('tipPercent').value) || 0;
+  const tipType = getTipType();
+  const billTotal = items.reduce((sum, i) => sum + i.amount * (i.qty || 1), 0);
+  const tipTotal = billTotal * (tipPercent / 100);
+  const subtotals = {};
+  people.forEach(p => subtotals[p] = 0);
+  items.forEach(item => {
+    const share = (item.amount * (item.qty || 1)) / item.people.length;
+    item.people.forEach(p => { subtotals[p] = (subtotals[p] || 0) + share; });
+  });
+  const tipByPerson = {};
+  if (tipType === 'proportional') {
+    people.forEach(p => { tipByPerson[p] = (subtotals[p] || 0) * (tipPercent / 100); });
+  } else {
+    const tipPerPerson = people.length > 0 ? tipTotal / people.length : 0;
+    people.forEach(p => { tipByPerson[p] = tipPerPerson; });
+  }
+  const tipPerPerson = people.length > 0 ? tipTotal / people.length : 0;
+
+  // Group (family) breakdown — only meaningful if at least one person has a group set
+  const groupNames = [];
+  people.forEach(p => {
+    const g = groups[p] || 'Ungrouped';
+    if (!groupNames.includes(g)) groupNames.push(g);
+  });
+  const hasGroups = people.some(p => groups[p]);
+  const groupSubtotals = {};
+  const groupTips = {};
+  groupNames.forEach(g => { groupSubtotals[g] = 0; groupTips[g] = 0; });
+  people.forEach(p => {
+    const g = groups[p] || 'Ungrouped';
+    groupSubtotals[g] += subtotals[p] || 0;
+    groupTips[g] += tipByPerson[p] || 0;
+  });
+
+  return { tipPercent, tipType, billTotal, tipTotal, tipPerPerson, tipByPerson, subtotals, hasGroups, groupNames, groupSubtotals, groupTips };
+}
+
+function drawFrond(doc, cx, cy, rotationDeg, scale, color, opacity, nBlades, spreadDeg, length, width) {
+  const gState = new doc.GState({ opacity });
+  doc.setGState(gState);
+  doc.setFillColor(...color);
+  const rot = rotationDeg * Math.PI / 180;
+  const half = spreadDeg / 2;
+  for (let i = 0; i < nBlades; i++) {
+    const t = nBlades > 1 ? i / (nBlades - 1) : 0.5;
+    const angleDeg = rotationDeg - half + spreadDeg * t;
+    const angle = angleDeg * Math.PI / 180;
+    const len = length * scale * (1 - 0.15 * Math.abs(t - 0.5) * 2);
+    const tipX = cx + Math.cos(angle) * len;
+    const tipY = cy + Math.sin(angle) * len;
+    const perpX = -Math.sin(angle) * width * scale;
+    const perpY = Math.cos(angle) * width * scale;
+    const midX = cx + Math.cos(angle) * len * 0.35;
+    const midY = cy + Math.sin(angle) * len * 0.35;
+    doc.triangle(cx, cy, midX + perpX, midY + perpY, tipX, tipY, 'F');
+    doc.triangle(cx, cy, midX - perpX, midY - perpY, tipX, tipY, 'F');
+  }
+  doc.setGState(new doc.GState({ opacity: 1 }));
+}
+
+function generatePDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const margin = 48;
+  const forest = [28, 59, 48];
+  const forestLight = [43, 86, 69];
+  const gold = [184, 147, 63];
+  const ink = [28, 43, 37];
+  const muted = [130, 140, 133];
+  const paper = [250, 247, 240];
+
+  const outing = outings.find(o => o.id === currentOutingId);
+  const label = outing ? outing.label : 'Bill Splitter';
+  const { tipPercent, tipType, billTotal, tipTotal, tipByPerson, subtotals, hasGroups, groupNames, groupSubtotals, groupTips } = computeBreakdown();
+  const dateStr = new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  // Page background
+  doc.setFillColor(...paper);
+  doc.rect(0, 0, pageW, pageH, 'F');
+
+  // Header band
+  const headerH = 108;
+  doc.setFillColor(...forest);
+  doc.rect(0, 0, pageW, headerH, 'F');
+  doc.setDrawColor(...gold);
+  doc.setLineWidth(2);
+  doc.line(0, headerH, pageW, headerH);
+
+  // Decorative palm frond accents (original motif, not a copied pattern)
+  drawFrond(doc, pageW - 30, 20, 100, 1, [255, 255, 255], 0.10, 7, 130, 70, 9);
+  drawFrond(doc, 20, headerH - 15, -70, 0.8, gold, 0.14, 6, 120, 55, 7);
+
+  doc.setFont('times', 'bold');
+  doc.setFontSize(26);
+  doc.setTextColor(255, 255, 255);
+  doc.text('Bill Splitter', margin, 52);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(...gold);
+  doc.text(label.toUpperCase(), margin, 72);
+  doc.setTextColor(220, 228, 224);
+  doc.text(dateStr, margin, 88);
+
+  let y = headerH + 40;
+
+  // Section: By family (only when families are actually in use)
+  if (viewMode === 'family' && hasGroups && groupNames.length > 1) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(...forestLight);
+    doc.text('BY FAMILY', margin, y);
+    doc.setDrawColor(...gold);
+    doc.setLineWidth(0.75);
+    doc.line(margin, y + 6, margin + 26, y + 6);
+    y += 26;
+
+    groupNames.forEach((g, i) => {
+      const sub = groupSubtotals[g] || 0;
+      const tipShare = groupTips[g] || 0;
+      const withTip = sub + tipShare;
+      const rowH = 34;
+      if (y + rowH > pageH - 90) { doc.addPage(); doc.setFillColor(...paper); doc.rect(0,0,pageW,pageH,'F'); y = margin; }
+      if (i % 2 === 0) {
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(margin - 8, y - 15, pageW - 2 * margin + 16, rowH, 6, 6, 'F');
+      }
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12.5);
+      doc.setTextColor(...ink);
+      doc.text(g, margin, y + 6);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(...muted);
+      doc.text(`items ${formatR(sub)}  +  tip ${formatR(tipShare)}`, margin, y + 19);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13.5);
+      doc.setTextColor(...forest);
+      doc.text(formatR(withTip), pageW - margin, y + 10, { align: 'right' });
+      y += rowH;
+    });
+    y += 20;
+  }
+
+  // Section: Who owes what
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(...forestLight);
+  doc.text('AMOUNT DUE PER PERSON', margin, y);
+  doc.setDrawColor(...gold);
+  doc.setLineWidth(0.75);
+  doc.line(margin, y + 6, margin + 26, y + 6);
+  y += 26;
+
+  people.forEach((p, i) => {
+    const sub = subtotals[p] || 0;
+    const tipShare = tipByPerson[p] || 0;
+    const withTip = sub + tipShare;
+    const rowH = 34;
+    if (y + rowH > pageH - 90) { doc.addPage(); doc.setFillColor(...paper); doc.rect(0,0,pageW,pageH,'F'); y = margin; }
+    if (i % 2 === 0) {
+      doc.setFillColor(255, 255, 255);
+      doc.roundedRect(margin - 8, y - 15, pageW - 2 * margin + 16, rowH, 6, 6, 'F');
+    }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12.5);
+    doc.setTextColor(...ink);
+    doc.text(p, margin, y + 6);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(...muted);
+    doc.text(`items ${formatR(sub)}  +  tip ${formatR(tipShare)}`, margin, y + 19);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13.5);
+    doc.setTextColor(...forest);
+    doc.text(formatR(withTip), pageW - margin, y + 10, { align: 'right' });
+    y += rowH;
+  });
+
+  y += 20;
+
+  // Section: Itemized breakdown
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(...forestLight);
+  doc.text('ITEMISED BILL', margin, y);
+  doc.setDrawColor(...gold);
+  doc.line(margin, y + 6, margin + 26, y + 6);
+  y += 24;
+
+  items.forEach(item => {
+    const qty = item.qty || 1;
+    const who = item.people.length === people.length ? 'Everyone' : item.people.join(', ');
+    const rowH = 22;
+    if (y + rowH > pageH - 90) { doc.addPage(); doc.setFillColor(...paper); doc.rect(0,0,pageW,pageH,'F'); y = margin; }
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.setTextColor(...ink);
+    doc.text(qty > 1 ? `${item.name} (×${qty})` : item.name, margin, y);
+    doc.setFontSize(8.5);
+    doc.setTextColor(...muted);
+    doc.text(who, margin, y + 11);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.setTextColor(...ink);
+    doc.text(formatR(item.amount * qty), pageW - margin, y, { align: 'right' });
+    doc.setDrawColor(230, 227, 217);
+    doc.setLineWidth(0.5);
+    doc.line(margin, y + 16, pageW - margin, y + 16);
+    y += rowH;
+  });
+
+  y += 14;
+  if (y + 90 > pageH - 60) { doc.addPage(); doc.setFillColor(...paper); doc.rect(0,0,pageW,pageH,'F'); y = margin; }
+
+  // Totals box
+  const boxH = 84;
+  doc.setFillColor(...forest);
+  doc.roundedRect(margin - 8, y, pageW - 2 * margin + 16, boxH, 8, 8, 'F');
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10.5);
+  doc.setTextColor(220, 228, 224);
+  doc.text('Bill total', margin + 8, y + 22);
+  doc.text(`Tip (${tipPercent}%${tipType === 'proportional' ? ', by spend' : ', split evenly'})`, margin + 8, y + 40);
+  doc.setTextColor(255, 255, 255);
+  doc.text(formatR(billTotal), pageW - margin - 8, y + 22, { align: 'right' });
+  doc.text(formatR(tipTotal), pageW - margin - 8, y + 40, { align: 'right' });
+  doc.setDrawColor(...gold);
+  doc.setLineWidth(0.75);
+  doc.line(margin + 8, y + 52, pageW - margin - 8, y + 52);
+  doc.setFont('times', 'bold');
+  doc.setFontSize(15);
+  doc.setTextColor(...gold);
+  doc.text('Total incl. tip', margin + 8, y + 72);
+  doc.setTextColor(255, 255, 255);
+  doc.text(formatR(billTotal + tipTotal), pageW - margin - 8, y + 72, { align: 'right' });
+
+  // Footer
+  drawFrond(doc, margin - 10, pageH - 25, -20, 0.6, forest, 0.08, 6, 110, 60, 7);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(...muted);
+  doc.text('Generated with Bill Splitter', margin + 30, pageH - 30);
+
+  return doc;
+}
+
+function downloadPDF() {
+  const doc = generatePDF();
+  const outing = outings.find(o => o.id === currentOutingId);
+  const filename = ((outing ? outing.label : 'bill-splitter').replace(/[^a-z0-9]+/gi, '-').toLowerCase()) + '.pdf';
+  doc.save(filename);
+}
+
+async function sharePDF() {
+  const doc = generatePDF();
+  const outing = outings.find(o => o.id === currentOutingId);
+  const filename = ((outing ? outing.label : 'bill-splitter').replace(/[^a-z0-9]+/gi, '-').toLowerCase()) + '.pdf';
+  const blob = doc.output('blob');
+  const file = new File([blob], filename, { type: 'application/pdf' });
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: filename });
+      return;
+    } catch (e) { /* user cancelled or share failed — fall through to download */ }
+  }
+  doc.save(filename);
+}
+
+document.getElementById('nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') addPerson(); });
+document.getElementById('itemAmount').addEventListener('keydown', e => { if (e.key === 'Enter') addItem(); });
+document.getElementById('newFamilyInput').addEventListener('keydown', e => { if (e.key === 'Enter') addNewFamilyFromModal(); });
+
+// ---- Subtle button "plop" ----
+// A quick, gentle scale-bounce on any button tap — just enough tactile
+// confirmation, no sound, nothing distracting.
+document.addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  btn.classList.remove('plop');
+  void btn.offsetWidth; // restart the animation even on rapid repeat clicks
+  btn.classList.add('plop');
+}, true);
+
+
+if (!currentOutingId || !outings.find(o => o.id === currentOutingId)) {
+  if (outings.length === 0) {
+    newOuting();
+  } else {
+    loadOuting(outings[outings.length - 1].id);
+  }
+} else {
+  loadOuting(currentOutingId);
+}
+renderOutingsList();
+
+// ---- Intro splash ----
+// Only plays for a genuinely new instance of the app (fresh tab / fresh PWA
+// launch), not on every internal re-render or navigation within the same
+// session. sessionStorage clears when the tab/app is actually closed, so a
+// truly new launch will always see it again.
+const SPLASH_PHRASES = [
+  'tallying it all up…',
+  'no one likes doing this in their head',
+  'splitting hairs, not friendships',
+  'because "I\'ll just Venmo you" never works',
+  'making sure nobody overpays for chips',
+  'doing the maths so the friendship survives',
+  'every rand accounted for'
+];
+
+function dismissSplash() {
+  const splash = document.getElementById('splashScreen');
+  if (!splash || splash.classList.contains('hide')) return;
+  splash.classList.add('hide');
+  setTimeout(() => splash.remove(), 750);
+}
+
+(function initSplash() {
+  const splash = document.getElementById('splashScreen');
+  if (!splash) return;
+  if (sessionStorage.getItem('splashShown')) {
+    splash.remove();
+    return;
+  }
+  sessionStorage.setItem('splashShown', '1');
+  const subtitle = document.getElementById('splashSubtitle');
+  if (subtitle) subtitle.textContent = SPLASH_PHRASES[Math.floor(Math.random() * SPLASH_PHRASES.length)];
+  setTimeout(dismissSplash, 7000);
+})();
+
+// ---- Small radiating-lines burst on button click ----
+function spawnClickBurst(x, y, colorSource) {
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) return;
+  const burst = document.createElement('div');
+  burst.className = 'click-burst';
+  burst.style.left = x + 'px';
+  burst.style.top = y + 'px';
+  burst.style.color = colorSource;
+  const lineCount = 8;
+  for (let i = 0; i < lineCount; i++) {
+    const line = document.createElement('span');
+    line.className = 'burst-line';
+    const angle = (360 / lineCount) * i + (Math.random() * 10 - 5);
+    line.style.setProperty('--angle', angle + 'deg');
+    burst.appendChild(line);
+  }
+  document.body.appendChild(burst);
+  setTimeout(() => burst.remove(), 480);
+}
+
+// ---- Food Trivia (Weird facts & records / Concepts & kitchen hacks / Dishes, ingredients & origins / Famous food people / Drinks & cocktails / Dining etiquette) ----
+// Curated offline dataset -- 50 entries per category, no network or API calls required.
+const FOOD_DATA = {
+
+facts: [
+"Honey never spoils. Archaeologists have found pots of honey in ancient Egyptian tombs over 3,000 years old that were still perfectly edible.",
+"A single vanilla pod has to be hand-pollinated on the vine, which is a big part of why real vanilla is the second most expensive spice in the world after saffron.",
+"Carrots were originally purple, not orange. Orange carrots were bred in the Netherlands around the 17th century, partly as a tribute to the House of Orange.",
+"Bananas are botanically berries, but strawberries are not. Strawberries are technically \"accessory fruits\" because their seeds sit on the outside.",
+"Peanuts aren't nuts at all. They're legumes, growing underground in pods like beans or lentils.",
+"White chocolate isn't technically chocolate by most legal definitions, since it contains cocoa butter but no cocoa solids.",
+"Cashews grow attached to the bottom of a fruit called a cashew apple, and the nut itself is encased in a toxic shell that must be carefully processed before eating.",
+"The world's most expensive coffee, kopi luwak, is made from beans that have been eaten and excreted by an Asian palm civet.",
+"Wasabi served at most restaurants outside Japan isn't real wasabi. It's usually a mix of horseradish, mustard, and green food coloring, since fresh wasabi root is hard to grow and expensive.",
+"Apples float in water because roughly 25% of their volume is made up of air pockets.",
+"A tomato is technically a fruit, but in 1893 the US Supreme Court ruled it a vegetable for tariff purposes, since it's eaten as one.",
+"Chewing gum has been around for thousands of years. Ancient Greeks chewed resin from the mastic tree, and the Maya chewed chicle from the sapodilla tree.",
+"Pineapples take about two to three years to grow before they're ready to harvest.",
+"The fear of peanut butter sticking to the roof of your mouth has an actual name: arachibutyrophobia.",
+"Ketchup was sold as medicine in the 1830s, marketed as a cure for indigestion.",
+"There's enough sugar in one can of Coca-Cola to technically classify it as a candy in some countries' nutritional guidelines.",
+"Almonds are members of the peach family; they're actually the seed found inside a fuzzy, peach-like fruit.",
+"Saffron is so labor-intensive that it takes about 150 flowers, hand-picked, to produce just one gram of the spice.",
+"Rice is the staple food for over half the world's population.",
+"Chocolate was once used as currency by the Aztecs, who valued cacao beans so highly they were sometimes counterfeited.",
+"A hot dog is technically a sandwich under most culinary and even some legal definitions, since it's a filling between bread.",
+"The Scoville scale, used to measure chili pepper heat, was invented in 1912 by pharmacist Wilbur Scoville, who used human tasters to rate the burn.",
+"Oysters can change their sex, sometimes multiple times, over the course of their lives.",
+"Lobster used to be considered a low-status food in colonial America, sometimes fed to prisoners and servants because it was so plentiful.",
+"The world's hottest chili pepper, the Carolina Reaper, was bred specifically to be that hot and holds a Guinness World Record.",
+"Ice cream headaches, or \"brain freeze,\" happen because rapid cooling causes blood vessels in the roof of your mouth to constrict and then rapidly dilate.",
+"A group of bananas is called a \"hand,\" and a single banana is called a \"finger.\"",
+"Watermelon is about 92% water, which is why it's such an effective way to stay hydrated in hot weather.",
+"McDonald's is one of the largest toy distributors in the world, thanks to Happy Meals.",
+"Some varieties of honey never crystallize as fast as others because of their specific glucose-to-fructose ratio, which is why honey texture can vary so much by source.",
+"Cucumbers are 95% water, making them one of the most hydrating foods you can eat.",
+"The croissant did not originate in France. It's believed to have evolved from the Austrian kipferl, brought to France in the 19th century.",
+"Ancient Romans used a fermented fish sauce called garum as a staple condiment, similar in concept to modern fish sauce.",
+"Popcorn kernels pop because water trapped inside turns to steam under heat, building pressure until the hard shell bursts.",
+"A bushel of apples weighs about 42 pounds and typically contains around 126 apples.",
+"Grapes explode when you microwave them, producing a small burst of plasma due to the way microwaves interact with their skin and juice.",
+"Sriracha sauce is named after the coastal town of Si Racha in Thailand, where the sauce originated.",
+"The world's most expensive pizza, made in the UK, was topped with gold flakes, lobster, and champagne-soaked caviar, and cost over £2,000.",
+"Sweet potatoes and yams are not the same plant. Most \"yams\" sold in supermarkets outside Africa and the Caribbean are actually sweet potatoes.",
+"Chili peppers are technically fruits, since they develop from a flower and contain seeds.",
+"An egg's shell can have as many as 17,000 tiny pores that allow air and moisture to pass through.",
+"Champagne bottles can withstand around 90 pounds per square inch of pressure internally, roughly three times that of a car tire.",
+"Ancient Egyptians used garlic as currency and also buried it with pharaohs, believing it had protective properties.",
+"The world's largest chocolate bar ever made weighed over 5,700 kilograms and was created in the UK in 2011.",
+"Nutmeg, in large enough doses, is a hallucinogen and can be toxic, though the amounts used in cooking are far too small to cause any effect.",
+"Kiwi fruit was originally called the Chinese gooseberry until New Zealand growers renamed it after their national bird to make it more marketable abroad.",
+"Sushi doesn't actually mean \"raw fish\" — it refers to the vinegared rice. Sashimi is the term for sliced raw fish on its own.",
+"The Twinkie was originally filled with banana cream, but a wartime banana shortage during WWII forced the switch to vanilla, which stuck ever since.",
+"Space food has come a long way — astronauts on the ISS today can eat things like fresh tortillas, shrimp cocktail, and even irradiated steak.",
+"The world record for the most expensive burger, made with wagyu beef, truffles, and gold leaf, has sold for over $6,000."
+],
+
+concepts: [
+"Umami: often called the \"fifth taste\" alongside sweet, sour, salty, and bitter, umami is a savory, meaty depth of flavor found in foods like tomatoes, parmesan, mushrooms, and soy sauce, largely due to a compound called glutamate.",
+"The Maillard reaction: the chemical reaction between amino acids and sugars that happens when you sear meat, toast bread, or roast coffee, creating that deep brown color and rich, complex flavor. It only kicks in above roughly 140°C, which is why low, wet cooking never browns food the same way.",
+"Emulsification: the process of forcing two liquids that don't naturally mix, like oil and water, into a stable blend. Mayonnaise and vinaigrette both rely on emulsifiers like egg yolk or mustard to hold together.",
+"Mise en place: a French culinary term meaning \"everything in its place.\" It refers to prepping and organizing all your ingredients and tools before you start cooking, which is standard practice in professional kitchens.",
+"Sous vide: a cooking method where food is vacuum-sealed and cooked in a precisely controlled water bath, often for hours, resulting in extremely even doneness edge to edge.",
+"Brining: soaking meat, usually poultry, in a saltwater solution before cooking. The salt helps the meat retain moisture during cooking, making it juicier and more flavorful.",
+"The mother sauces: five foundational French sauces — béchamel, velouté, espagnole, hollandaise, and tomate — that classical French cooking treats as the base from which countless other sauces are built.",
+"Deglazing: adding liquid, like wine or stock, to a hot pan after searing meat to lift the browned bits stuck to the bottom, which are packed with flavor and form the base of many pan sauces.",
+"Fermentation: the process by which microorganisms like bacteria or yeast break down sugars in food, used to make everything from bread and beer to kimchi, yogurt, and sauerkraut.",
+"Blanching: briefly boiling vegetables and then plunging them into ice water to stop the cooking process, used to preserve color, texture, and nutrients.",
+"Al dente: an Italian term meaning \"to the tooth,\" describing pasta or rice cooked just enough to still have a slight firmness when bitten, rather than being fully soft.",
+"Caramelization: the browning of sugar through heat, distinct from the Maillard reaction because it only involves sugars, not proteins, producing that nutty, toasty sweetness in things like caramelized onions.",
+"Reduction: simmering a liquid, like stock or wine, until much of the water evaporates, concentrating the flavor and thickening the texture.",
+"Proofing: the resting period given to yeasted dough that allows the yeast to produce carbon dioxide, causing the dough to rise before baking.",
+"Tempering chocolate: carefully heating and cooling chocolate through specific temperature stages so the cocoa butter crystallizes correctly, giving finished chocolate its glossy snap instead of a dull, soft texture.",
+"Searing: cooking the surface of food, usually meat, at high heat to develop a browned crust through the Maillard reaction, often used as the first step before finishing with slower cooking.",
+"Zesting: removing just the thin, flavorful outer layer of a citrus peel, avoiding the bitter white pith underneath, to add concentrated citrus flavor to a dish.",
+"Kitchen hack — reviving stale bread: wrap it in a damp towel and warm it in the oven for a few minutes; the steam re-softens the crumb and the heat re-crisps the crust.",
+"Kitchen hack — ripening avocados fast: place them in a paper bag with a banana or apple. Both fruits release ethylene gas, which speeds up ripening significantly.",
+"Kitchen hack — buttermilk substitute: mix one tablespoon of lemon juice or white vinegar into a cup of regular milk and let it sit for five minutes; it curdles slightly and mimics buttermilk's acidity for baking.",
+"Kitchen hack — keeping herbs fresh: treat soft herbs like a bouquet of flowers by trimming the stems and standing them in a glass of water in the fridge, loosely covered with a plastic bag.",
+"Kitchen hack — fixing an over-salted soup: drop in a peeled raw potato while it simmers; the potato absorbs some of the excess salt, then you remove it before serving.",
+"Kitchen hack — keeping brown sugar soft: store it with a slice of bread or a marshmallow in the container; the moisture keeps the sugar from hardening.",
+"Kitchen hack — no buttermilk for pancakes: plain yogurt thinned slightly with milk works as a near-identical substitute in most batters.",
+"Kitchen hack — reducing onion tears: chilling the onion in the fridge for 30 minutes before cutting slows the release of the sulfur compounds that irritate your eyes.",
+"Kitchen hack — no cornstarch for thickening: a flour and water slurry (equal parts, mixed smooth before adding) works nearly as well for thickening sauces and gravies.",
+"Kitchen hack — juicier citrus: microwave a lemon or lime for about 10 seconds before squeezing; it softens the fibers and yields noticeably more juice.",
+"Kitchen hack — no eggs for baking: a tablespoon of ground flaxseed mixed with three tablespoons of water, left to sit for a few minutes, works as a binder substitute in most baked goods.",
+"Sweating vegetables: cooking vegetables like onions or celery slowly over low heat with a bit of fat, without browning, to soften them and release moisture and flavor as a base for a dish.",
+"The Scoville scale: a measurement of chili pepper heat based on the concentration of capsaicin, the compound responsible for the burning sensation, originally tested using human tasters.",
+"Bloom (gelatin): soaking gelatin sheets or powder in cold water before use, which allows it to soften and hydrate evenly so it dissolves smoothly when heated.",
+"Resting meat: letting cooked meat sit for several minutes before slicing, which allows the juices — pushed to the center by heat — to redistribute, keeping the meat moist instead of leaking out onto the cutting board.",
+"Kitchen hack — de-seeding a pomegranate cleanly: cut it in half and smack the back of each half firmly with a wooden spoon over a bowl of water; the seeds fall out with minimal mess.",
+"Larding: inserting strips of fat into lean meat before cooking, an old technique used to keep naturally dry cuts moist during long cooking.",
+"Kitchen hack — keeping guacamole green: press plastic wrap directly onto the surface of the guacamole to limit its contact with air, which slows the oxidation that turns it brown.",
+"Poaching: gently cooking food, often eggs or fish, in liquid kept just below a simmer, resulting in a delicate texture without the agitation of boiling.",
+"Kitchen hack — softening hardened brown sugar fast: microwave it with a damp paper towel over the bowl for 20 seconds; the steam softens the clumps quickly.",
+"Rendering: slowly melting fat, such as bacon fat or duck fat, out of meat over low heat, both to cook the meat and to capture the flavorful fat for use elsewhere.",
+"Kitchen hack — no fresh garlic on hand: garlic powder works, but use about a quarter of the amount, since it's far more concentrated than fresh cloves.",
+"Blind baking: pre-baking a pastry crust, often with pie weights or dried beans on top, before adding a wet filling, to prevent the base from turning soggy.",
+"Kitchen hack — keeping cut apples from browning: soak the slices briefly in water with a splash of lemon juice; the acidity slows oxidation.",
+"Confit: a preservation and cooking method where food, traditionally duck, is slow-cooked and submerged in its own fat at a low temperature.",
+"Kitchen hack — no buttermilk for fried chicken: soaking chicken in plain yogurt or even pickle brine achieves a similarly tenderizing, tangy result.",
+"Julienne: a knife cut that produces long, thin, matchstick-sized strips of vegetables, valued for both even cooking and presentation.",
+"Kitchen hack — quick-chilling wine or drinks: wrap the bottle in a wet paper towel and place it in the freezer; the evaporating moisture pulls heat away much faster than a dry bottle alone.",
+"Basting: spooning or brushing liquid, like melted butter or pan juices, over food as it cooks to add flavor and help prevent the surface from drying out.",
+"Kitchen hack — keeping pasta from sticking after draining: toss it with a small amount of olive oil or a splash of the starchy cooking water, rather than rinsing it, which washes away the starch that helps sauces cling.",
+"Dredging: coating food, often before frying, in a dry ingredient like flour, breadcrumbs, or cornstarch, to create a crisp exterior once cooked.",
+"Kitchen hack — testing if an egg is still fresh: place it in a bowl of water; a fresh egg sinks and lies flat, while an older egg stands upright or floats due to the air pocket that grows as it ages.",
+"Curing: preserving food, often meat or fish, using salt, sugar, and sometimes smoke or nitrates, drawing out moisture and inhibiting bacterial growth, as seen in prosciutto, bacon, and gravlax."
+],
+
+dishes: [
+"Bunny chow: a South African dish born in Durban's Indian community, made by hollowing out a loaf of bread and filling it with curry — originally a practical, portable meal for workers who couldn't easily carry a plate.",
+"Bring home the bacon: this common phrase is believed to trace back to medieval England, where a whole side of bacon was sometimes awarded as a prize, coming to symbolize provision and earning a living.",
+"Bobotie: South Africa's unofficial national dish, a spiced, curried minced meat bake topped with an egg-based custard, with roots tracing back to Cape Malay cooking traditions from the 17th century.",
+"The whole enchilada: this American idiom, meaning \"the whole thing\" or \"everything,\" borrows the enchilada — a rolled, filled tortilla dish — as a stand-in for something complete and substantial.",
+"Kimchi: Korea's iconic fermented vegetable dish, most commonly made with napa cabbage and chili, dates back over a thousand years and was originally developed as a way to preserve vegetables through harsh winters.",
+"Biltong: a South African dried, cured meat snack with roots in techniques brought by Dutch and French settlers in the 17th century to preserve meat without refrigeration, distinct from beef jerky in its thicker cut and vinegar-based cure.",
+"Etymology of \"ketchup\": the word likely derives from the Hokkien Chinese word \"kê-tsiap,\" a fermented fish sauce, which evolved through various versions across trade routes before becoming the tomato-based condiment known today.",
+"Pap: a maize-based porridge that's a staple across much of Southern Africa, traditionally cooked to a stiff consistency and often served alongside grilled meat (\"braai\") and a tomato-based relish called chakalaka.",
+"Molecular gastronomy: a modern culinary movement, pioneered in the 1990s by scientists and chefs like Hervé This and Ferran Adrià, that applies scientific techniques to transform textures and forms of food, such as turning liquids into foams or spheres.",
+"Full of beans: this English idiom, meaning energetic or lively, is thought to originate from horses fed a diet rich in beans, which was believed to make them more spirited and active.",
+"Wagyu beef: a category of Japanese cattle breeds prized for heavy marbling, raised under strict standards; the term literally translates to \"Japanese cow,\" and genuine wagyu is tightly regulated and traceable.",
+"Chakalaka: a spicy South African vegetable relish, typically made with tomatoes, onions, and beans, that developed in the townships around Johannesburg as an accompaniment to pap and grilled meat.",
+"Take it with a pinch of salt: this phrase, meaning to view something skeptically, is thought to date back to Roman times, when a pinch of salt was believed to make poison or unpleasant food more bearable to swallow.",
+"Umngqusho: a traditional Xhosa dish of samp and beans slow-cooked together, famously known as one of Nelson Mandela's favorite meals.",
+"Spill the beans: this idiom for revealing a secret may trace back to ancient Greek voting practices, where beans were used as ballots, and knocking over the jar early would prematurely reveal the result.",
+"Rooibos: a reddish herbal tea made from the leaves of the Aspalathus linearis plant, grown almost exclusively in South Africa's Cederberg region, and naturally caffeine-free.",
+"Peking duck: a centuries-old Chinese dish dating to the imperial era, prized for its crisp, lacquered skin, traditionally achieved by air-drying the duck before roasting and separating the skin from the fat with air.",
+"Mandolin: a kitchen utensil consisting of a flat surface with an adjustable blade used to slice vegetables and fruit into uniform, thin pieces, named for its resemblance in shape to the stringed musical instrument.",
+"Melktert: a South African milk tart with a custard filling and a light pastry crust, thought to have roots in Cape Dutch cooking traditions from the 1600s.",
+"Cool as a cucumber: this idiom for staying calm under pressure has some scientific truth behind it — cucumbers can actually stay several degrees cooler than the surrounding air on the inside.",
+"Croquembouche: a French celebration dessert made of profiteroles piled into a cone and bound together with threads of spun caramel, traditionally served at weddings and christenings.",
+"Sosaties: a South African dish of skewered, marinated meat, believed to have Cape Malay origins, with the name derived from the Indonesian words for spiced sauce and meat.",
+"Not my cup of tea: this idiom for something one doesn't enjoy stems from British tea culture, where tea was such a personal and particular preference that \"my cup of tea\" became shorthand for something suited to individual taste.",
+"Mortar and pestle: one of the oldest kitchen tools in existence, used across countless cultures for thousands of years to grind spices, herbs, and pastes, predating powered kitchen equipment by millennia.",
+"Koeksisters: a South African plaited dough pastry, deep-fried and soaked in cold sugar syrup, resulting in a crisp, syrup-soaked exterior with a soft interior.",
+"Butter someone up: this idiom for flattering someone is thought to reference an ancient Indian custom of throwing balls of ghee (clarified butter) at statues of gods as a gesture of respect and to seek favor.",
+"Dim sum: a Cantonese tradition of small, varied dishes typically served in bamboo steamer baskets, historically linked to teahouses along the ancient Silk Road where travelers would stop to rest and eat.",
+"A mandoline slicer's blade is razor-sharp and adjustable, and it's actually one of the most common causes of kitchen injuries among home cooks, precisely because of how effortlessly it slices.",
+"Malva pudding: a South African baked sponge dessert with Cape Dutch origins, soaked in a warm cream or butter sauce after baking, typically served with custard or ice cream.",
+"Egg on your face: meaning to be embarrassed, this idiom likely comes from the literal image of sloppy eating, or possibly from the practice of audiences throwing eggs at poorly performing stage actors.",
+"Tagine: both a North African stew and the distinctive cone-shaped clay pot it's cooked in, designed so that steam condenses on the lid's sloped sides and drips back down, keeping the dish moist during long, slow cooking.",
+"Vetkoek: a South African fried dough bread, often filled with mince or syrup, whose name literally translates to \"fat cake\" in Afrikaans, referring to the deep-frying process.",
+"Go bananas: this phrase for acting wild or crazy is thought to connect to monkeys' well-known excitement around bananas, though the exact origin remains debated among etymologists.",
+"Pav bhaji: a popular Indian street food dish made of a mashed vegetable curry served with soft bread rolls, that originated in Mumbai in the 1850s as a quick lunch for textile mill workers.",
+"Zester: a small kitchen tool with tiny sharp holes designed to remove just the fragrant outer peel of citrus fruit without digging into the bitter white pith underneath.",
+"Braai: more than just South African for \"barbecue,\" braai refers to a broader social tradition of gathering around an open fire to cook, deeply embedded in South African culture across communities.",
+"As easy as pie: despite pie-making being fairly involved, this idiom likely refers to how easy pie is to eat, rather than to make, dating back to 19th-century American slang.",
+"Kombucha: a fermented, lightly effervescent tea made using a symbiotic culture of bacteria and yeast, with origins tracing back over 2,000 years to Northeast China.",
+"Potjiekos: a traditional South African stew slow-cooked over an open fire in a round, cast-iron pot, with the name literally meaning \"small pot food.\"",
+"Bring home the bacon has a lesser-known rival origin story: a 12th-century English tradition where a side of bacon (the \"Dunmow Flitch\") was awarded to married couples who could prove they hadn't argued in a year and a day.",
+"Ceviche: a Latin American dish of raw fish \"cooked\" through the acidity of citrus juice rather than heat, with roots tracing back over 2,000 years to coastal Peru.",
+"Waffle iron: the modern waffle iron descends from medieval European irons used to cook flat wafers over open fires, long before electricity allowed the deep-pocketed grids we know today.",
+"Umami bomb: an informal food term for ingredients exceptionally rich in umami flavor, like anchovies, miso, and parmesan, often used by chefs to add savory depth to a dish without extra salt.",
+"Bake someone's noodle: an informal idiom meaning to confuse or perplex someone, drawing on \"noodle\" as old slang for one's head.",
+"Injera: a spongy, slightly sour flatbread central to Ethiopian and Eritrean cuisine, made from fermented teff flour and traditionally used both as a plate and utensil to scoop up stews.",
+"Chef's knife: the most essential tool in most professional kitchens, typically 20 to 25 centimeters long, designed with a curved blade that allows a rocking motion for efficient chopping.",
+"Take the cake: this idiom for winning or being the most extreme example of something traces back to 19th-century \"cakewalk\" competitions in the American South, where the best dancer would literally win a cake.",
+"Piri-piri: a fiery chili sauce with roots in Portuguese-influenced Mozambican and Angolan cooking, built around the small, intensely hot African bird's eye chili.",
+"Molcajete: a traditional Mexican mortar and pestle carved from volcanic rock, used for centuries to grind spices and make salsas, prized for the rough texture it gives to ground ingredients.",
+"Sourdough starter: a living culture of wild yeast and bacteria that can be kept alive indefinitely with regular feeding, with some bakeries proudly maintaining starters passed down for over a century."
+],
+
+people: [
+"Julia Child: an American chef and author whose 1961 cookbook \"Mastering the Art of French Cooking\" and subsequent television show introduced French cuisine to everyday American home cooks for the first time.",
+"Auguste Escoffier: a French chef often called the father of modern French cuisine, who standardized professional kitchen organization and codified the five mother sauces still taught today.",
+"Massimo Bottura: an Italian chef whose restaurant, Osteria Francescana, has been ranked among the best in the world, known for reimagining traditional Italian dishes through a modern, artistic lens.",
+"Fannie Farmer: an American culinary expert whose 1896 cookbook introduced standardized, precise measurements to recipes, a practice now considered fundamental to modern cooking.",
+"Ferran Adrià: a Spanish chef widely credited as a pioneer of molecular gastronomy, whose restaurant El Bulli became one of the most influential and hardest-to-book restaurants in the world before closing in 2011.",
+"Nathan Myhrvold: a former Microsoft executive turned food scientist, best known for co-authoring \"Modernist Cuisine,\" a multi-volume work exploring the science behind cooking techniques.",
+"Anthony Bourdain: an American chef and author who became globally influential through his writing and television work exploring food, culture, and travel, most notably in \"Kitchen Confidential\" and \"Parts Unknown.\"",
+"Alice Waters: an American chef and restaurateur credited with pioneering the farm-to-table movement in the United States through her restaurant Chez Panisse, founded in 1971.",
+"Nobu Matsuhisa: a Japanese chef who fused traditional Japanese cuisine with Peruvian influences, building a global restaurant empire and popularizing dishes like black cod miso.",
+"Clarence Birdseye: an American inventor whose flash-freezing technique in the 1920s revolutionized food preservation and made frozen foods commercially viable worldwide.",
+"Marion Cunningham: an American cookbook author who helped revive interest in traditional home cooking through her updates to the classic \"Fannie Farmer Cookbook.\"",
+"René Redzepi: a Danish chef whose restaurant Noma helped popularize New Nordic cuisine, built around foraging, fermentation, and hyper-local ingredients.",
+"George Crum: an American chef credited with inventing the potato chip in 1853 at a resort in Saratoga Springs, New York, reportedly after a customer complained his fries were too thick.",
+"Julia Turshen: an American cookbook author and advocate known for making home cooking more accessible and for her focus on community and inclusivity within food culture.",
+"Marco Pierre White: an English chef who became the youngest person to earn three Michelin stars, and is often credited as a major influence on the modern celebrity chef culture in Britain.",
+"Momofuku Ando: a Japanese-Taiwanese businessman who invented instant ramen in 1958, creating one of the most widely consumed convenience foods in modern history.",
+"Ina Garten: an American author and television personality known as the \"Barefoot Contessa,\" credited with popularizing an approachable, elegant style of home entertaining and cooking.",
+"Paul Bocuse: a French chef considered one of the most influential figures in 20th-century cuisine, a key figure in the \"nouvelle cuisine\" movement that favored lighter, fresher cooking over heavy classical technique.",
+"Yotam Ottolenghi: a British-Israeli chef and author whose cookbooks helped popularize modern Middle Eastern and vegetable-forward cooking around the world.",
+"Hannah Glasse: an 18th-century English cookery writer whose 1747 book, \"The Art of Cookery Made Plain and Easy,\" became one of the most widely read cookbooks of its era.",
+"Marcus Samuelsson: an Ethiopian-born, Swedish-raised chef known for blending African, European, and American culinary traditions, and for his influential restaurant Red Rooster in Harlem, New York.",
+"Elizabeth David: a British food writer whose books in the 1950s introduced Mediterranean cooking to a post-war British audience still under food rationing.",
+"Grant Achatz: an American chef known for pushing avant-garde, experimental cuisine at his restaurant Alinea, incorporating techniques from science and even edible tableware.",
+"M.F.K. Fisher: an influential American food writer whose essays elevated food writing into a respected literary form in the mid-20th century.",
+"Wolfgang Puck: an Austrian-American chef who helped pioneer California cuisine and became one of the first celebrity chefs to build a major restaurant and product empire.",
+"Dorie Greenspan: an American cookbook author renowned for her precise, approachable baking recipes and her deep connection to French home baking traditions.",
+"Heston Blumenthal: a British chef known for his scientific approach to cooking at The Fat Duck, blending sensory psychology with experimental technique in dishes like \"sound of the sea.\"",
+"Edna Lewis: an American chef and author credited with elevating and preserving traditional Southern and African American cooking through her influential cookbooks.",
+"Thomas Keller: an American chef and the only person to hold simultaneous three-Michelin-star ratings for two separate restaurants, The French Laundry and Per Se.",
+"Kenji López-Alt: an American food writer and chef known for his science-driven approach to home cooking, popularized through his book \"The Food Lab.\"",
+"Fuchsia Dunlop: a British food writer and chef celebrated for her deep expertise in regional Chinese cuisine, helping introduce nuanced Sichuan cooking to Western audiences.",
+"James Beard: an American chef and author often called the father of American gastronomy, whose name now honors the country's top culinary awards.",
+"Reem Kassis: a Palestinian food writer known for documenting and preserving traditional Palestinian recipes and culinary history through her cookbooks.",
+"Anna Olson: a Canadian pastry chef and television host known for making baking techniques approachable to home cooks worldwide.",
+"Vatel: a 17th-century French chef in the household of Louis XIV whose dramatic story, involving a famously disastrous banquet, became legendary in French culinary history.",
+"Samin Nosrat: an American chef and author of \"Salt, Fat, Acid, Heat,\" a book that distilled cooking down to four core elements to help home cooks think more intuitively.",
+"Escoffier's collaborator, César Ritz, was a Swiss hotelier who worked alongside him and became so associated with luxury that his name gave rise to the word \"ritzy.\"",
+"Julie Powell: an American writer whose blog and later memoir, chronicling her attempt to cook every recipe in Julia Child's cookbook in a year, was adapted into the film \"Julie & Julia.\"",
+"Diana Kennedy: a British-born culinary expert widely regarded as one of the foremost authorities on authentic Mexican cuisine, having spent decades documenting regional recipes.",
+"Sean Brock: an American chef known for reviving heirloom Southern ingredients and traditional Appalachian cooking techniques.",
+"Pierre Gagnaire: a French chef celebrated for his highly creative, boundary-pushing approach to contemporary French cuisine.",
+"Toni Morrison, though best known as a novelist, wrote vividly about food and Southern cooking traditions in her fiction, influencing how food is discussed in American literature.",
+"Christiane Vandenbroucke, more widely credited under Cape Malay culinary tradition broadly, represents the generations of unnamed Cape Malay cooks whose techniques shaped South African dishes like bobotie and koeksisters.",
+"Julia Sherman: an American artist and food writer known for exploring the intersection of food, gardening, and creativity through her \"Salad for President\" project.",
+"Marcella Hazan: an Italian-American cookbook author credited with teaching an entire generation of Americans authentic Italian home cooking techniques.",
+"Zachary Golper: an American baker known for pushing artisan bread techniques into wider public awareness through his acclaimed New York bakery.",
+"Bryant Terry: an American chef and author known for his focus on African diaspora cuisine and food justice within American cooking culture.",
+"Amy Thielen: an American chef and writer celebrated for documenting rustic Midwestern American cooking traditions.",
+"Chetna Makan: an Indian-British baker who gained recognition for bringing Indian flavors and techniques into mainstream baking after appearing on \"The Great British Bake Off.\"",
+"Julia Turshen and countless community cookbook editors before her represent a long tradition of collecting everyday home recipes, a practice dating back over a century that has preserved countless regional dishes that would otherwise have been lost."
+],
+
+drinks: [
+"Margarita: the exact origin of this tequila-based cocktail is disputed, with several bartenders across Mexico and the US claiming to have invented it in the 1930s-40s, but its name means \"daisy\" in Spanish, a nod to an earlier cocktail family called the Daisy.",
+"Rooibos tea: grown almost exclusively in South Africa's Cederberg region, rooibos is naturally caffeine-free and turns its distinctive red color only after the leaves are oxidized during processing.",
+"Old Fashioned: widely considered one of the oldest documented cocktails, with a version of the whiskey, sugar, and bitters combination appearing in print as early as the 1800s.",
+"Champagne: the pressure inside an unopened bottle is roughly three times that of a car tire, which is why the bottles are made thick and the corks are wired down.",
+"Mojito: this Cuban cocktail of rum, lime, mint, and soda is said to have roots in a 16th-century drink called \"El Draque,\" reportedly favored by sailors, including Sir Francis Drake, as a remedy for scurvy and dysentery.",
+"Rum: the word is believed to derive from \"rumbullion,\" 17th-century slang for a great tumult or uproar, reflecting the drink's reputation among sailors and pirates in the Caribbean.",
+"Espresso Martini: created in London in the 1980s by bartender Dick Bradsell, reportedly after a model asked him for a drink that would both \"wake me up and mess me up.\"",
+"Whiskey: the word comes from the Gaelic \"uisce beatha,\" meaning \"water of life,\" a phrase used across both Ireland and Scotland for centuries.",
+"Negroni: an Italian cocktail said to have been invented in Florence around 1919, when Count Camillo Negroni asked a bartender to strengthen his usual drink by swapping soda water for gin.",
+"Sake: contrary to popular belief, sake isn't a rice wine in the wine-making sense — it's brewed more like beer, through a fermentation process that converts starch to sugar before alcohol.",
+"Bloody Mary: created in the 1920s, this vodka and tomato juice cocktail is often credited to bartender Fernand Petiot, though the exact origin story is disputed and several versions exist.",
+"Guinness: the iconic Irish stout's dark color actually comes from roasted barley, not from being especially strong — at around 4.2% ABV, it's lighter in alcohol than many lagers.",
+"Piña Colada: Puerto Rico's national cocktail, first popularized in the 1950s, combines rum, coconut cream, and pineapple juice, and its name simply means \"strained pineapple\" in Spanish.",
+"Absinthe: this anise-flavored spirit was banned in much of Europe and the US in the early 20th century over unfounded fears it caused hallucinations and madness, a reputation largely traced back to poor-quality imitations rather than the drink itself.",
+"Mai Tai: created in California in 1944 by bartender Victor \"Trader Vic\" Bergeron, the name comes from the Tahitian word for \"good,\" reportedly exclaimed by a friend who first tasted it.",
+"Port wine: named after the Portuguese city of Porto, this fortified wine is typically strengthened partway through fermentation by adding grape spirit, which stops fermentation early and leaves it sweeter.",
+"Moscow Mule: despite its name, this vodka, ginger beer, and lime cocktail was actually invented in America in the 1940s, largely as a marketing effort to boost lagging vodka and ginger beer sales.",
+"Tequila: by law, authentic tequila can only be produced in specific regions of Mexico, primarily around the town of Tequila in Jalisco, from the blue agave plant.",
+"Bellini: this peach and prosecco cocktail was invented at Harry's Bar in Venice in the 1930s or 40s, named after the Renaissance painter Giovanni Bellini for its pinkish hue reminiscent of his paintings.",
+"Amarula: a South African cream liqueur made from the fruit of the marula tree, a fruit so beloved by elephants that stories (largely exaggerated) persist about them getting drunk from eating fermented fallen fruit.",
+"Gin: originally developed in the Netherlands as a medicinal spirit in the 16th and 17th centuries, gin later became hugely popular in England, giving rise to the notoriously chaotic \"Gin Craze\" of the 1700s.",
+"Daiquiri: this rum-based cocktail is named after a small town near Santiago, Cuba, and is said to have been created by an American mining engineer working there in the early 1900s.",
+"Kombucha: this fermented tea drink is made using a SCOBY — a symbiotic culture of bacteria and yeast — and traces its origins back over 2,000 years to Northeast China.",
+"Long Island Iced Tea: despite the name, this potent cocktail contains no tea at all; it gets its name purely from its tea-like color, achieved by combining several clear spirits with cola and lemon.",
+"Pisco: a grape brandy claimed as a national spirit by both Peru and Chile, with a long-running and still-unresolved dispute between the two countries over its true origin.",
+"Rooibos and honeybush are often confused, but they're different South African plants — honeybush has a naturally sweeter flavor and is named for the honey-like scent of its yellow flowers.",
+"Vermouth: a fortified, aromatized wine used in classics like the Martini and Manhattan, whose name comes from the German word \"wermut,\" meaning wormwood, one of its traditional flavoring botanicals.",
+"French 75: a cocktail of gin, lemon, sugar, and champagne, named after a powerful French 75mm artillery gun used in World War I, supposedly for how strong a kick the drink delivers.",
+"Cachaça: Brazil's national spirit, distilled from fresh sugarcane juice rather than molasses like most rum, and the essential base of the country's famous caipirinha cocktail.",
+"Mead: often called the oldest fermented beverage in human history, mead is made from fermented honey and water, with evidence of its production dating back thousands of years.",
+"Cosmopolitan: this vodka and cranberry cocktail's popularity surged dramatically in the late 1990s largely due to its frequent appearances on the television show \"Sex and the City.\"",
+"Vodka: the word derives from the Slavic \"voda,\" meaning water, reflecting centuries of dispute between Russia and Poland over which country truly invented it.",
+"Aperol Spritz: this now globally popular Italian aperitif dates back to the early 1900s in the Veneto region, originally created as a lighter alternative to more bitter aperitivo drinks.",
+"Rusty Nail: a cocktail combining Scotch whisky and Drambuie, a honeyed, herbal Scotch liqueur whose exact recipe remains a closely guarded secret.",
+"Sangria: this Spanish wine punch has roots stretching back centuries, with some food historians tracing similar wine-and-fruit combinations to ancient Rome and Greece.",
+"Whisky vs whiskey: the spelling itself is a clue to origin — countries with an \"e\" in their name (like Ireland and the United States) typically spell it \"whiskey,\" while others (like Scotland and Japan) spell it \"whisky.\"",
+"Tom Collins: a gin-based cocktail whose name became so associated with a famous 19th-century American practical joke — the \"Tom Collins hoax,\" where people were sent on wild goose chases to confront a fictional man — that the drink's popularity actually grew because of it.",
+"Chai: in many parts of the world \"chai\" simply means \"tea,\" so the common Western phrase \"chai tea\" technically translates to \"tea tea.\"",
+"Manhattan: this whiskey cocktail is widely believed to have originated in New York City in the 1870s or 80s, though the exact story of its invention remains debated among cocktail historians.",
+"Sidecar: a cognac-based cocktail said to have been named after the motorcycle sidecar a World War I army officer reportedly arrived in at the bar where it was invented.",
+"Ouzo: a Greek anise-flavored spirit that turns cloudy white when mixed with water or ice, a visual effect known as the \"ouzo effect,\" caused by anethole oil becoming less soluble as alcohol concentration drops.",
+"Caipirinha: Brazil's national cocktail, made simply with cachaça, lime, and sugar, and considered one of the country's most important cultural exports in the drinks world.",
+"Sazerac: often cited as one of America's oldest known cocktails, with roots in 19th-century New Orleans and traditionally made with rye whiskey and a rinse of absinthe.",
+"Hot toddy: a warm drink combining spirits, hot water, honey, and lemon, long used as a folk remedy for colds, though its soothing effect likely owes more to warmth and honey than to any real medicinal power.",
+"Dark 'n' Stormy: a rum and ginger beer cocktail so strongly tied to Bermuda that the name \"Dark 'n' Stormy\" is actually a registered trademark owned by a Bermudian rum producer.",
+"Limoncello: an Italian lemon liqueur traditionally made in the Amalfi Coast and Sicily regions, produced by steeping lemon peels in alcohol before blending with sugar syrup.",
+"Grasshopper: a mint and chocolate liqueur cocktail invented in New Orleans in 1918, said to have been created for a cocktail competition, and named for its bright green color.",
+"Amaretto: an Italian liqueur with a distinctive almond-like flavor that traditionally comes not from almonds at all, but from apricot kernels in many classic recipes.",
+"Shandy: a drink combining beer with a citrus soda or lemonade, popular across Europe and increasingly worldwide as a lighter, lower-alcohol alternative to straight beer.",
+"Rooibos G&T: a modern South African twist on the classic gin and tonic, using a cooled rooibos tea infusion in place of some of the tonic for a warmer, slightly earthy sweetness."
+],
+
+etiquette: [
+"Japan: tipping is not customary and can even be considered rude or confusing, as excellent service is simply seen as standard practice built into the price, not something requiring extra reward.",
+"France: it's customary for the host or the person who extended the invitation to pay the bill, and splitting the check, while increasingly common among younger people, is still sometimes seen as less traditional.",
+"China: when using chopsticks, never stick them upright in a bowl of rice, as this visually resembles incense sticks burning at a funeral and is considered a bad omen.",
+"Ethiopia: meals are often eaten communally from a shared platter using injera bread instead of cutlery, and it's a warm gesture of friendship to feed a piece of food directly into a companion's mouth, known as \"gursha.\"",
+"United States: tipping around 15-20% at restaurants is generally expected, since many service workers rely on tips to supplement a lower base wage.",
+"South Africa: it's common and expected to tip around 10-15% at restaurants, and at many petrol stations, a small tip for the attendant who pumps your fuel is also customary.",
+"India: eating with your right hand is traditional in many households, as the left hand is culturally associated with hygiene tasks and considered impolite to use for eating.",
+"Italy: ordering a cappuccino after roughly 11am is generally seen as unusual, since milky coffee drinks are traditionally considered a breakfast-only choice, not something to have after a meal.",
+"Germany: it's common to round up the bill and tell the waiter the total you'd like to pay, rather than leaving cash on the table, since tips are handed directly rather than left behind.",
+"South Korea: it's polite to wait for the eldest or most senior person at the table to begin eating before you start, as a sign of respect for age and hierarchy.",
+"Mexico: it's considered impolite to eat street food while walking; it's customary to stop, eat while standing near the vendor, and finish before continuing on.",
+"United Kingdom: unlike in the US, tipping is generally more modest, often around 10%, and is sometimes already included as a service charge on the bill at restaurants.",
+"Thailand: using a fork to put food directly into your mouth is considered somewhat impolite; the fork is traditionally used to push food onto a spoon, which is what actually enters the mouth.",
+"Russia: it's considered bad luck or inappropriate to shake hands or toast with an empty glass, and toasting with water instead of alcohol is sometimes seen as unlucky or even associated with wishing someone ill.",
+"Portugal: asking for salt or extra seasoning before tasting your food can be seen as a subtle insult to the chef, implying the dish wasn't seasoned properly.",
+"Chile: it's considered bad manners to eat any food, even foods typically eaten with hands elsewhere, without utensils, including foods like pizza or fries.",
+"Turkey: guests are often expected to accept second and even third helpings, as declining more food, especially at someone's home, can be seen as a mild social slight.",
+"Netherlands: splitting the bill evenly, often called \"going Dutch,\" is common practice among friends, a phrase that actually originates from stereotypes about Dutch frugality dating back centuries.",
+"United Arab Emirates: eating and passing food with the left hand is traditionally avoided in many contexts, similar to customs in India, as the left hand carries cultural associations with hygiene.",
+"Brazil: it's considered unusual and slightly impolite to eat with your hands, even foods like pizza, and using a knife and fork for nearly everything is the cultural norm.",
+"Norway: tipping is not obligatory since service charges are typically built into prices, though rounding up or leaving a small amount for excellent service is appreciated, not expected.",
+"Egypt: leaving a small amount of food on your plate at the end of a meal is traditionally seen as a compliment, signaling that you were served generously and are satisfied rather than still hungry.",
+"Vietnam: resting your chopsticks across the top of your bowl, rather than sticking them upright, is the polite way to pause during a meal.",
+"Spain: dinner is often eaten quite late, commonly after 9pm, and arriving \"on time\" to a social dinner can sometimes be seen as arriving too early.",
+"Australia: splitting the bill is very common and widely accepted among friends, and tipping, while appreciated, is not obligatory since hospitality workers earn a legally mandated minimum wage.",
+"Greece: it's customary to be a generous, insistent host, and guests are often expected to politely decline extra food once or twice before finally accepting, as a show of humility.",
+"Israel: arguing or negotiating over who pays the bill is a common social ritual, and it's not unusual for the check to be fought over enthusiastically as a display of generosity.",
+"Sweden: tipping is modest, if given at all, since service charges are generally already factored into menu prices as standard practice.",
+"Philippines: it's customary and expected to invite anyone nearby to join your meal by saying \"kain tayo,\" meaning \"let's eat,\" even if you don't expect them to actually accept.",
+"Argentina: dinner is often eaten remarkably late, sometimes not starting until 10pm, and asados, the country's traditional barbecues, are treated as long, unhurried social events rather than quick meals.",
+"Morocco: it's traditional to eat communally from a shared dish using the right hand, and washing hands before and after the meal, often with water poured by a host, is an important ritual.",
+"Switzerland: at a fondue dinner, it's considered bad luck or a minor faux pas if you drop your bread into the cheese pot, with some traditions holding that the person who does owes a round of drinks.",
+"Canada: tipping norms are broadly similar to the US, with 15-20% expected at restaurants, though it varies somewhat by province and type of establishment.",
+"Indonesia: it's polite to leave a small amount of food on your plate at the end of a meal in some regions, signaling that you were served enough and are not still hungry.",
+"Finland: personal space at the table is valued, and loud conversation or overly enthusiastic toasting is less common than in some neighboring cultures, with a general preference for calm, understated dining.",
+"Saudi Arabia: meals are often eaten seated on the floor around a shared cloth or low table, and it's respectful to wait for the host to begin eating before starting yourself.",
+"Peru: it's considered polite to try a bit of everything offered at a meal, especially in someone's home, as declining dishes outright can be seen as impolite toward the cook.",
+"Poland: it's customary to keep your hands visible above the table, rather than in your lap, throughout the meal, a habit rooted in old European table manners.",
+"New Zealand: tipping is not customary or expected, similar to Australia, since hospitality wages are not dependent on gratuities.",
+"Iran: it's polite to initially refuse an offer of food or drink once or twice before accepting, a social custom known as \"taarof,\" reflecting mutual politeness between host and guest.",
+"Denmark: it's common and accepted to split the bill evenly among friends, and prices at restaurants typically already include service, so tipping is optional and modest if given at all.",
+"Nigeria: it's traditional in many communities to eat with the right hand, and elders are often served first or given the choicest portions as a mark of respect.",
+"Austria: it's customary to say \"Mahlzeit,\" roughly meaning \"enjoy your meal,\" not just to your own table but sometimes to others nearby, especially in shared workplace canteens.",
+"Colombia: arriving slightly late to a social meal is generally acceptable and even expected, while arriving exactly on time can occasionally catch a host still preparing.",
+"Belgium: mussels and fries, the country's iconic dish, are traditionally eaten using an empty mussel shell as a makeshift set of tongs to pluck out the rest.",
+"Hungary: it's traditional not to clink beer glasses when toasting, a custom said to date back to the mid-1800s in protest of Austrian generals who reportedly toasted with beer after suppressing a Hungarian uprising.",
+"Malaysia: similar to nearby cultures, eating with the right hand is customary in many traditional settings, with the left hand reserved for other tasks.",
+"Ireland: rounds of drinks are a strong social tradition at pubs, where it's customary for each person in a group to take a turn buying a round for everyone else.",
+"Botswana: sharing food generously with guests, even unexpected ones, is a deeply held social value, and turning away a visitor without offering food is considered highly inhospitable.",
+"Lebanon: meals are often a long, generous affair built around mezze, small shared plates meant to be lingered over, and a host insisting you eat more is considered a sign of warmth rather than pressure."
+]
+
+};
+const FOOD_FUN_META = {
+  facts: { icon: '🤯', title: 'Weird food fact or record', subtitle: 'A random bite while you wait.' },
+  concepts: { icon: '📖', title: 'Concept or kitchen hack', subtitle: 'Something useful or interesting about cooking.' },
+  dishes: { icon: '🍽️', title: 'Dish, ingredient or origin story', subtitle: "Something worth knowing about what's on the table." },
+  people: { icon: '👨‍🍳', title: 'Famous food figure', subtitle: 'Someone who shaped what we eat.' },
+  drinks: { icon: '🍸', title: 'Drink or cocktail trivia', subtitle: 'Something to sip on while you wait.' },
+  etiquette: { icon: '🌍', title: 'Dining etiquette around the world', subtitle: 'How different cultures do the meal - and the bill.' }
+};
+let currentFoodFunType = 'facts';
+const foodFunSeenIndexes = {}; // tracks which entries have already been shown per category, to avoid repeats until exhausted
+
+function pickFoodFunEntry(type) {
+  const pool = FOOD_DATA[type];
+  if (!foodFunSeenIndexes[type] || foodFunSeenIndexes[type].length >= pool.length) {
+    foodFunSeenIndexes[type] = [];
+  }
+  let idx;
+  do {
+    idx = Math.floor(Math.random() * pool.length);
+  } while (foodFunSeenIndexes[type].includes(idx));
+  foodFunSeenIndexes[type].push(idx);
+  return pool[idx];
+}
+
+function openFoodFun(type) {
+  currentFoodFunType = type;
+  const meta = FOOD_FUN_META[type];
+  document.getElementById('foodFunIcon').textContent = meta.icon;
+  document.getElementById('foodFunTitle').textContent = meta.title;
+  document.getElementById('foodFunSubtitle').textContent = meta.subtitle;
+  document.getElementById('foodFunModalOverlay').classList.add('open');
+  showFoodFun(type);
+}
+
+function closeFoodFun() {
+  document.getElementById('foodFunModalOverlay').classList.remove('open');
+}
+
+function showFoodFun(type) {
+  const bodyEl = document.getElementById('foodFunBody');
+  bodyEl.className = 'food-modal-body';
+  bodyEl.textContent = pickFoodFunEntry(type);
+}
+
+
+document.addEventListener('click', function (e) {
+  const btn = e.target.closest('button');
+  if (!btn || btn.disabled) return;
+  const isFilled = btn.classList.contains('primary') || btn.classList.contains('gold');
+  const color = isFilled ? 'rgba(255,255,255,0.95)' : 'var(--gold)';
+  // Use the click position when available (mouse), otherwise fall back to the button's center (keyboard/tap-without-coords).
+  let x = e.clientX, y = e.clientY;
+  if (!x && !y) {
+    const r = btn.getBoundingClientRect();
+    x = r.left + r.width / 2;
+    y = r.top + r.height / 2;
+  }
+  spawnClickBurst(x, y, color);
+}, true);
+</script>
+
+</body>
+</html>
